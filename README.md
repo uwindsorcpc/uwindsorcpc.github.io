@@ -146,7 +146,7 @@ To set up a fresh Supabase project: create it in **Canada (Central)**, turn off 
 3. Rewrite `content/about.md` in the club's own words.
 4. Set `"showSampleContentBanner": false` in `content/site.json`.
 
-Until a link is filled in, the site shows a greyed-out **"link coming soon"** button instead of a broken link.
+Until a link is filled in, the site shows a grayed-out **"link coming soon"** button instead of a broken link.
 
 ---
 
@@ -166,8 +166,8 @@ Setup facts, already done: the repo must be **public** and named exactly `uwinds
 
 ## Changing the look
 
-- **Colours:** every colour is a CSS variable at the top of `src/app/globals.css`, with one block for dark mode (the default) and one for light mode. If you change `--bg` or `--accent`, also update the hex values in `src/app/icon.svg`, `src/app/og.png/route.tsx` (social preview image) and `src/app/apple-touch-icon.png/route.tsx` (iPhone icon).
-- **Logo:** `<CPC.h>`, drawn as outlined JetBrains Mono ExtraBold in `src/components/Logo.tsx` (it follows the site colours in dark and light mode). The browser-tab icon is `src/app/icon.svg`; the iPhone icon and link-preview image are `public/apple-touch-icon.png` and `public/og.png`.
+- **Colors:** every color is a CSS variable at the top of `src/app/globals.css`, with one block for dark mode (the default) and one for light mode. If you change `--bg` or `--accent`, also update the hex values in `src/app/icon.svg`, `src/app/og.png/route.tsx` (social preview image) and `src/app/apple-touch-icon.png/route.tsx` (iPhone icon).
+- **Logo:** `<CPC.h>`, drawn as outlined JetBrains Mono ExtraBold in `src/components/Logo.tsx` (it follows the site colors in dark and light mode). The browser-tab icon is `src/app/icon.svg`; the iPhone icon and link-preview image are `public/apple-touch-icon.png` and `public/og.png`.
 
 ### Brand files (`public/brand/`)
 
@@ -204,6 +204,6 @@ src/lib/supabase/         ← Supabase URL, publishable key, clients
 
 ## Accessibility and privacy
 
-- Semantic HTML, a skip link, visible keyboard focus, and labelled icons and buttons. Colour contrast meets WCAG AA in both themes, and animations are off for visitors who prefer reduced motion.
+- Semantic HTML, a skip link, visible keyboard focus, and labeled icons and buttons. Color contrast meets WCAG AA in both themes, and animations are off for visitors who prefer reduced motion.
 - No analytics or tracking cookies. The browser stores only the light/dark choice and, for admins, their sign-in session.
 - Sign-up data is stored in Supabase's Canada (Central) region and is visible only to admins. People can ask for their data to be deleted at any time.

@@ -18,7 +18,7 @@ export default async function ContestsPage() {
     <>
       <PageHeader
         title="Contests"
-        intro="Club contests run on Kattis. Here is every past one, and each stays open so you can practise the problems you missed."
+        intro="Club contests run on Kattis. Here is every past one, and each stays open so you can practice the problems you missed."
       />
       <Container className="py-14">
         <ContestsView contests={contests} />

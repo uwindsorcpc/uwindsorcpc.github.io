@@ -63,7 +63,7 @@
     {
       "title": "Train as a team for ICPC",
       "duration": "Before the regional",
-      "text": "ICPC is three people sharing one computer. Practise splitting problems, pair-debugging, and building a team reference document (notebook). The regional is judged with PC², so get used to submitting through it in practice rounds.",
+      "text": "ICPC is three people sharing one computer. Practice splitting problems, pair-debugging, and building a team reference document (notebook). The regional is judged with PC², so get used to submitting through it in practice rounds.",
       "links": [
         {
           "label": "ICPC",
@@ -143,11 +143,11 @@
     "leetcode": {
       "name": "LeetCode",
       "url": "https://leetcode.com/",
-      "intro": "LeetCode is the go-to site for technical interview prep. Problems are labelled Easy, Medium and Hard and are grouped by topic.",
+      "intro": "LeetCode is the go-to site for technical interview prep. Problems are labeled Easy, Medium and Hard and are grouped by topic.",
       "tips": [
         "Make an account at leetcode.com.",
         "Unlike Kattis and Codeforces, you write a function, not a full program: there's no input to read yourself.",
-        "Practise explaining your approach out loud, as you would in an interview.",
+        "Practice explaining your approach out loud, as you would in an interview.",
         "Once a problem passes, look at its time and space complexity and see whether you can do better."
       ]
     }

@@ -75,7 +75,7 @@ export default async function ResourcesPage() {
         </section>
 
         <section aria-labelledby="platforms" className="mb-20">
-          <SectionHeading id="platforms" sub="Where to practise, with problems we've picked for each. Make a Kattis and a Codeforces account first.">
+          <SectionHeading id="platforms" sub="Where to practice, with problems we've picked for each. Make a Kattis and a Codeforces account first.">
             Practice problems
           </SectionHeading>
           <ul className="divide-y divide-border border-y border-border">

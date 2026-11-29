@@ -1,10 +1,10 @@
 /**
  * UWindsor CPC wordmark: <CPC.h> │ UWindsor.
  * Drawn as outlined JetBrains Mono ExtraBold, so it looks the same on every
- * device, and coloured with the theme (accent / fg / muted) so it follows
+ * device, and colored with the theme (accent / fg / muted) so it follows
  * dark and light mode. Source files: public/brand/.
  */
-// Colours set inline from the theme variables, so the logo never falls back
+// Colors set inline from the theme variables, so the logo never falls back
 // to black (e.g. with a cached stylesheet).
 const ACCENT = { fill: "var(--accent)" };
 const TEXT = { fill: "var(--fg)" };

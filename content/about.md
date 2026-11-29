@@ -43,7 +43,7 @@ You don't need any competitive programming experience. If you know these, we'll 
 
 ## ICPC and the East Central NA Regional
 
-UWindsor competes in the **ICPC East Central North America (ECNA) Regional**, which brings together university teams from southern Ontario and the neighbouring U.S. states. UWindsor hosts the regional, so our students can compete at a major ICPC contest without leaving campus.
+UWindsor competes in the **ICPC East Central North America (ECNA) Regional**, which brings together university teams from southern Ontario and the neighboring U.S. states. UWindsor hosts the regional, so our students can compete at a major ICPC contest without leaving campus.
 
 ## Our mission
 

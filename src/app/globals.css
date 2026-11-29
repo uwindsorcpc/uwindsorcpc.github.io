@@ -5,8 +5,8 @@
 
 /* ==========================================================================
    PALETTE: VS Code "Dark Modern" (default) and "Light Modern".
-   Colours follow VS Code's own default themes; a few light-theme values are
-   nudged slightly darker so every text colour meets WCAG AA contrast.
+   Colors follow VS Code's own default themes; a few light-theme values are
+   nudged slightly darker so every text color meets WCAG AA contrast.
    Change values here and the whole site follows.
    ========================================================================== */
 
@@ -27,7 +27,7 @@
   --button-hover: #026ec1;
   --on-accent: #ffffff;     /* text on buttons */
   --selection: #264f78;
-  --practice: #569cd6;      /* event type colours */
+  --practice: #569cd6;      /* event type colors */
   --contest: #c586c0;
   --workshop: #dcdcaa;
   --easy: #73c991;          /* also "Accepted" */

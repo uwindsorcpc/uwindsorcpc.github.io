@@ -160,7 +160,7 @@ function diff(a: string[], b: string[]): Op[] {
 
 /* ------------------------------ highlighting ----------------------------- */
 
-// VS Code's C++ colours: #include and control flow purple, keywords blue,
+// VS Code's C++ colors: #include and control flow purple, keywords blue,
 // types teal, variables light blue, strings orange, numbers green-grey.
 const TOKEN =
   /(\/\/.*$)|('(?:\\.|[^'])*')|(#include)|\b(while|for|return)\b|\b(int|long|using|namespace|auto)\b|\b(vector|std)\b|\b(cin|cout)\b|\b(\d+)\b|(<[a-z/+.]+\.h>)/g;
