@@ -20,7 +20,7 @@
 --   • Secrets, tickets and failed attempts: no API access at all.
 --   • The public can only call the functions below, which validate
 --     everything, rate-limit, and never reveal other people's data.
---     The public board shows only the name each person chose to display.
+--     Only admins see who checked in (the projector shows chosen screen names).
 -- =============================================================================
 
 create extension if not exists pgcrypto with schema extensions;
@@ -70,10 +70,12 @@ create table if not exists public.attendance (
   email         text not null check (char_length(email) <= 254),
   display_name  text not null check (char_length(display_name) between 2 and 30),
   hidden        boolean not null default false,
+  note          text check (char_length(note) <= 300),  -- optional note for the presenter (admins only)
   checked_in_at timestamptz not null default now(),
   updated_at    timestamptz not null default now()
 );
 create unique index if not exists attendance_event_email_unique on public.attendance (event_id, lower(email));
+alter table public.attendance add column if not exists note text check (char_length(note) <= 300);
 
 create table if not exists public.rsvps (
   id         uuid primary key default gen_random_uuid(),
@@ -241,7 +243,7 @@ begin
 end;
 $$;
 
--- Name shown on the board. Blank → a fun anonymous name.
+-- Name shown on the projector. Blank → a fun anonymous name.
 create or replace function private.clean_display_name(p text, p_seq integer)
 returns text
 language plpgsql
@@ -399,14 +401,16 @@ begin
 end;
 $$;
 
--- Checks one person in with a ticket.
+-- Checks one person in with a ticket. p_note is an optional note for the presenter.
 -- Returns status: accepted | already | not_member | closed | bad_ticket | too_many | busy
+drop function if exists public.submit_checkin(uuid, text, text, text, boolean);
 create or replace function public.submit_checkin(
   p_ticket       uuid,
   p_full_name    text,
   p_email        text,
   p_display_name text,
-  p_as_guest     boolean
+  p_as_guest     boolean,
+  p_note         text default null
 )
 returns jsonb
 language plpgsql
@@ -421,7 +425,12 @@ declare
   m uuid;
   seq integer;
   new_id uuid;
+  nt text := nullif(btrim(p_note), '');
 begin
+  if char_length(nt) > 300 then
+    raise exception 'Your note is too long (300 characters max).' using errcode = '22023';
+  end if;
+
   select * into tk from public.checkin_tickets where token = p_ticket for update;
   if tk.token is null or tk.used_at is not null or tk.expires_at < now() then
     return jsonb_build_object('status', 'bad_ticket');
@@ -456,8 +465,8 @@ begin
   select count(*) + 1 into seq from public.attendance where event_id = tk.event_id;
   d := private.clean_display_name(p_display_name, seq);
 
-  insert into public.attendance (event_id, member_id, is_guest, full_name, email, display_name)
-  values (tk.event_id, m, m is null, n, e, d)
+  insert into public.attendance (event_id, member_id, is_guest, full_name, email, display_name, note)
+  values (tk.event_id, m, m is null, n, e, d, nt)
   on conflict (event_id, (lower(email))) do nothing
   returning id into new_id;
 
@@ -470,26 +479,8 @@ begin
 end;
 $$;
 
--- The public board for the open event: only the names people chose to show.
-create or replace function public.checkin_board()
-returns jsonb
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  with ev as (select private.open_checkin_event() as id)
-  select jsonb_build_object(
-    'event_id', (select id from ev),
-    'count', (select count(*) from public.attendance a, ev where a.event_id = ev.id and not a.hidden),
-    'entries', coalesce((
-      select jsonb_agg(jsonb_build_object('name', x.display_name, 'guest', x.is_guest) order by x.checked_in_at desc)
-      from (select a.display_name, a.is_guest, a.checked_in_at
-            from public.attendance a, ev
-            where a.event_id = ev.id and not a.hidden
-            order by a.checked_in_at desc
-            limit 200) x), '[]'::jsonb));
-$$;
+-- The public board was removed: who checked in is visible to admins only.
+drop function if exists public.checkin_board();
 
 -- RSVP to an upcoming published event.
 -- Returns status: going | already | not_member | closed | busy
@@ -560,13 +551,13 @@ $$;
 
 -- Who may call what.
 revoke all on function public.open_checkin(uuid), public.close_checkin(uuid), public.checkin_display(uuid),
-  public.current_checkin(), public.start_checkin(text), public.submit_checkin(uuid, text, text, text, boolean),
-  public.checkin_board(), public.submit_rsvp(uuid, text, text, boolean), public.rsvp_counts()
+  public.current_checkin(), public.start_checkin(text), public.submit_checkin(uuid, text, text, text, boolean, text),
+  public.submit_rsvp(uuid, text, text, boolean), public.rsvp_counts()
   from public;
 grant execute on function public.open_checkin(uuid), public.close_checkin(uuid), public.checkin_display(uuid)
   to authenticated;
 grant execute on function public.current_checkin(), public.start_checkin(text),
-  public.submit_checkin(uuid, text, text, text, boolean), public.checkin_board(),
+  public.submit_checkin(uuid, text, text, text, boolean, text),
   public.submit_rsvp(uuid, text, text, boolean), public.rsvp_counts()
   to anon, authenticated;
 

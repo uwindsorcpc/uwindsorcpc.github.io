@@ -5,8 +5,6 @@
 import { publicDb } from "@/lib/supabase/clients";
 
 export type OpenCheckin = { event_id: string; title: string; room: string; starts_at: string; ends_at: string };
-export type BoardEntry = { name: string; guest: boolean };
-export type Board = { event_id: string | null; count: number; entries: BoardEntry[] };
 
 export type CheckinStatus = "accepted" | "already" | "not_member" | "closed" | "bad_ticket" | "too_many" | "busy";
 export type RsvpStatus = "going" | "already" | "not_member" | "closed" | "busy";
@@ -33,6 +31,7 @@ export async function submitCheckin(input: {
   fullName: string;
   email: string;
   displayName: string;
+  note: string;
   asGuest: boolean;
 }): Promise<{ status: CheckinStatus; display_name?: string; guest?: boolean }> {
   const { data, error } = await publicDb.rpc("submit_checkin", {
@@ -41,15 +40,10 @@ export async function submitCheckin(input: {
     p_email: input.email,
     p_display_name: input.displayName,
     p_as_guest: input.asGuest,
+    p_note: input.note,
   });
   if (error) throw friendlyError(error);
   return data;
-}
-
-export async function getBoard(): Promise<Board> {
-  const { data, error } = await publicDb.rpc("checkin_board");
-  if (error) throw friendlyError(error);
-  return data as Board;
 }
 
 export async function submitRsvp(input: { eventId: string; fullName: string; email: string; asGuest: boolean }): Promise<RsvpStatus> {

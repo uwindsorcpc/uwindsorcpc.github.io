@@ -81,10 +81,7 @@ for (const fn of ["open_checkin", "close_checkin", "checkin_display"]) {
   await check(`cannot call admin function ${fn}`, async () => refused(await db.rpc(fn, { p_event_id: NO_ID })));
 }
 await check("can see whether check-in is open", async () => !(await db.rpc("current_checkin")).error);
-await check("public board shows screen names only", async () => {
-  const { data, error } = await db.rpc("checkin_board");
-  return !error && Array.isArray(data.entries) && data.entries.every((e) => Object.keys(e).sort().join() === "guest,name");
-});
+await check("no public list of who checked in", async () => Boolean((await db.rpc("checkin_board")).error));
 await check("a made-up ticket can't check anyone in", async () => {
   const { data } = await db.rpc("submit_checkin", {
     p_ticket: crypto.randomUUID(),

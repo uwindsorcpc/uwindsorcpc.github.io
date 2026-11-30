@@ -75,14 +75,14 @@ Go to **https://uwindsorcpc.github.io/admin**. It isn't linked anywhere on the s
 1. In **`/admin` → Events**, click **Run event ↗** on the event. This opens the **event control** view on your laptop.
 2. Click **Open presenter window**, drag that window to the projector, and press **F** for full screen. It shows the QR code, the room code and a board of screen names only, sized to fit any screen.
 3. Click **Start event**. Check-in opens and the code appears on the projector. Both the QR and the code change every 30 seconds, so a photo or a shared link stops working quickly.
-4. People **scan the QR** (no typing), or go to **uwindsorcpc.github.io/attend** and type the code. They enter their name, email, and what to show on screen (blank = an anonymous name like *Segment Tree #7*).
+4. People **scan the QR** (no typing), or go to **uwindsorcpc.github.io/events**, tap **Check in** on the top event, and type the code. They enter their name, email, what to show on screen (blank = an anonymous name like *Segment Tree #7*), and an optional **note for the presenter** (up to 300 characters, admins only). The check-in pop-up keeps what they typed for 5 minutes if they close it by mistake.
    - **Members** (email is in the member list) are checked in straight away.
    - **Non-members** see *RuntimeError: you're not a registered member* and can **sign up** (name and email carried over) or **continue as a guest**. Guests can't use throwaway email services, nonsense names, or links in their screen name, and are marked "guest".
-5. Your control view lists everyone with real names and emails. **Hide** takes someone off the projector board; **Remove** deletes their check-in. The projector updates within a few seconds.
+5. Your control view lists everyone with real names, emails and notes. **Hide** takes someone off the projector board; **Remove** deletes their check-in. The projector updates within a few seconds.
 6. Click **End event** when you're done. Check-in closes and the projector says "Thanks for coming". If you forget, check-in closes on its own 30 minutes after the event's end time (or 3 hours after starting, whichever is later).
-7. Afterwards, **`/admin` → Attendance** has everyone, with search and CSV export.
+7. Afterwards, **`/admin` → Attendance** has everyone (notes included), with search and CSV export. There's no public list of who checked in; only the projector shows screen names.
 
-**RSVPs:** upcoming events on `/events` and `/attend` have an **RSVP** button (same member/guest flow, plus *Add to calendar*). Counts show as "12 going"; the names are in **`/admin` → RSVPs**.
+**RSVPs:** upcoming events on `/events` have an **RSVP** button (same member/guest flow, plus *Add to calendar*). Counts show as "12 going"; the names are in **`/admin` → RSVPs**.
 
 ### Adding another admin
 1. In Supabase: **Authentication → Users → Add user → Create new user**. Enter their email and a temporary password, and tick **Auto Confirm User**. Share the password with them privately; they should change it later.
@@ -190,7 +190,7 @@ supabase/                 ← database schema, security rules, sample data
 scripts/security-check.mjs← the outsider test run before every deploy
 src/app/(site)/           ← public pages (home, about, events, attend, contests, resources, team, join)
 src/app/admin/            ← the /admin page and the check-in screen (admin/present)
-src/components/attend/    ← check-in form, RSVP pop-up, public board, check-in banner
+src/components/attend/    ← check-in pop-up, RSVP pop-up, check-in banner
 src/components/admin/     ← sign-in, 2FA, and the editors for each table
 src/lib/db/               ← reads public data from Supabase (build time and in the browser)
 src/lib/supabase/         ← Supabase URL, publishable key, clients

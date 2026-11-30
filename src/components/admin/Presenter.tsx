@@ -17,6 +17,7 @@ type Row = {
   is_guest: boolean;
   hidden: boolean;
   checked_in_at: string;
+  note: string | null;
 };
 type EventInfo = { title: string; room: string; date: string; time: string };
 
@@ -60,7 +61,7 @@ function useCheckin(eventId: string) {
         db.rpc("checkin_display", { p_event_id: eventId }),
         db
           .from("attendance")
-          .select("id, full_name, email, display_name, is_guest, hidden, checked_in_at")
+          .select("id, full_name, email, display_name, is_guest, hidden, checked_in_at, note")
           .eq("event_id", eventId)
           .order("checked_in_at", { ascending: false }),
       ]);
@@ -84,7 +85,7 @@ function useCheckin(eventId: string) {
   useEffect(() => {
     if (!code) return;
     let active = true;
-    QRCode.toDataURL(`${window.location.origin}/attend?c=${code}`, {
+    QRCode.toDataURL(`${window.location.origin}/events?c=${code}`, {
       margin: 1,
       width: 720,
       errorCorrectionLevel: "M",
@@ -237,6 +238,12 @@ export function ControlView({ eventId }: { eventId: string }) {
                     <p className="truncate text-sm text-muted">
                       {r.full_name}, {r.email}, {timeOnly(r.checked_in_at)}
                     </p>
+                    {r.note && (
+                      <p className="mt-1 text-sm break-words whitespace-pre-line text-fg">
+                        <span className="text-muted">Note: </span>
+                        {r.note}
+                      </p>
+                    )}
                   </div>
                   <div className="flex shrink-0 gap-1.5">
                     <button type="button" onClick={() => toggleHidden(r)} className={`${secondaryBtn} px-2.5 py-1 text-xs`}>
@@ -318,7 +325,7 @@ export function ScreenView({ eventId }: { eventId: string }) {
               />
             )}
             <p className="text-[clamp(0.9rem,1.9vh,1.4rem)] text-muted">
-              Scan, or go to <span className="text-fg">uwindsorcpc.github.io/attend</span> and enter
+              Scan, or go to <span className="text-fg">uwindsorcpc.github.io/events</span> and enter
             </p>
             <p className="font-mono text-[clamp(2.5rem,9vh,7rem)] leading-none font-extrabold tracking-[0.2em] text-accent" aria-live="polite">
               {code}

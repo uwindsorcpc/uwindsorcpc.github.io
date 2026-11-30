@@ -6,6 +6,8 @@ import { useNowEverySecond } from "@/lib/clock";
 import { fetchEvents } from "@/lib/db/queries";
 import type { ClubEvent } from "@/lib/db/types";
 import { useLive } from "@/lib/db/useLive";
+import { useOpenCheckin } from "@/lib/useOpenCheckin";
+import { primaryBtn } from "../admin/styles";
 import { EventCard } from "./EventCard";
 
 function parts(ms: number) {
@@ -18,12 +20,37 @@ function parts(ms: number) {
   ];
 }
 
+/** "Starts in 02 days 03 hrs…" for an event, or "Happening now" once it has started. */
+export function Countdown({ event, builtAt, size = "lg" }: { event: ClubEvent; builtAt: number; size?: "lg" | "md" }) {
+  const liveNow = useNowEverySecond();
+  const now = liveNow ?? builtAt;
+  const live = event.startMs <= now;
+  return (
+    <div>
+      <p className="text-muted">{live ? "Happening now. Come join us." : "Starts in"}</p>
+      {!live && (
+        <div role="timer" aria-label={`Countdown to ${event.title}`} className="mt-2 flex flex-wrap gap-x-7 gap-y-2">
+          {parts(event.startMs - now).map((p) => (
+            <div key={p.label} className="flex items-baseline gap-1.5">
+              <span className={`headline tabular-nums ${size === "lg" ? "text-6xl sm:text-7xl" : "text-5xl sm:text-6xl"}`}>
+                {liveNow === null ? "--" : String(p.value).padStart(2, "0")}
+              </span>
+              <span className="text-sm text-muted">{p.label}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Home page card: the next event plus a live countdown to its start. */
 export function NextEvent({ events: initial, builtAt }: { events: ClubEvent[]; builtAt: number }) {
   const events = useLive(fetchEvents, initial);
   const liveNow = useNowEverySecond();
   const now = liveNow ?? builtAt;
-  const next = events.find((e) => e.endMs > now);
+  const open = useOpenCheckin();
+  const next = (open && events.find((e) => e.id === open.event_id)) || events.find((e) => e.endMs > now);
 
   if (!next) {
     return (
@@ -40,25 +67,24 @@ export function NextEvent({ events: initial, builtAt }: { events: ClubEvent[]; b
   }
 
   const live = next.startMs <= now;
+  const checkinOpen = open?.event_id === next.id;
 
   return (
     <div>
       <div className="border-b border-border pb-6">
-        <p className="text-muted">{live ? "Happening now. Come join us." : "Starts in"}</p>
-        {!live && (
-          <div role="timer" aria-label={`Countdown to ${next.title}`} className="mt-2 flex flex-wrap gap-x-7 gap-y-2">
-            {parts(next.startMs - now).map((p) => (
-              <div key={p.label} className="flex items-baseline gap-1.5">
-                <span className="headline text-6xl tabular-nums sm:text-7xl">
-                  {liveNow === null ? "--" : String(p.value).padStart(2, "0")}
-                </span>
-                <span className="text-sm text-muted">{p.label}</span>
-              </div>
-            ))}
-          </div>
-        )}
+        <Countdown event={next} builtAt={builtAt} />
       </div>
-      <EventCard event={next} status={live ? "live" : undefined} />
+      <EventCard
+        event={next}
+        status={live ? "live" : undefined}
+        footer={
+          checkinOpen ? (
+            <Link href="/events?checkin=1" className={`${primaryBtn} px-3 py-1.5 text-xs`}>
+              Check in
+            </Link>
+          ) : undefined
+        }
+      />
     </div>
   );
 }

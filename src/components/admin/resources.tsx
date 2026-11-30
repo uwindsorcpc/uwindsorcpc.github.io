@@ -189,7 +189,8 @@ export const RESOURCES: ResourceDef[] = [
       { name: "full_name", label: "Full name", kind: "text", required: true, maxLength: 100 },
       { name: "email", label: "Email", kind: "email", required: true, maxLength: 254 },
       { name: "display_name", label: "Shown on screen as", kind: "text", required: true, maxLength: 30 },
-      { name: "hidden", label: "Hidden from the public board", kind: "checkbox" },
+      { name: "note", label: "Note for the presenter", kind: "textarea", maxLength: 300 },
+      { name: "hidden", label: "Hidden from the projector screen", kind: "checkbox" },
     ],
     columns: [
       { label: "Event", render: (r) => s((r.events as { title?: string } | null)?.title) },
@@ -198,9 +199,10 @@ export const RESOURCES: ResourceDef[] = [
       { label: "Email", render: (r) => <span className="font-mono text-xs">{s(r.email)}</span> },
       { label: "On screen", render: (r) => <span className={r.hidden ? "line-through opacity-60" : ""}>{s(r.display_name)}</span> },
       { label: "Type", render: (r) => <span className="font-mono text-xs">{r.is_guest ? "guest" : "member"}</span> },
+      { label: "Note", render: (r) => <span className="block max-w-xs whitespace-pre-line break-words text-xs">{s(r.note)}</span> },
     ],
     describe: (r) => `${s(r.full_name)} (${s(r.email)})`,
-    searchText: (r) => [r.full_name, r.email, r.display_name, (r.events as { title?: string } | null)?.title].map(s).join(" ").toLowerCase(),
+    searchText: (r) => [r.full_name, r.email, r.display_name, r.note, (r.events as { title?: string } | null)?.title].map(s).join(" ").toLowerCase(),
   },
   {
     key: "rsvps",
