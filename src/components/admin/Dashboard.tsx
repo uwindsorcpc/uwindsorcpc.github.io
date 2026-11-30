@@ -5,6 +5,7 @@ import { useState } from "react";
 import { CLUB_TIMEZONE } from "@/lib/time";
 import { Logo } from "../Logo";
 import type { AdminContext } from "./AdminApp";
+import { ExtendSession } from "./ExtendSession";
 import { ThemeToggle } from "../ThemeToggle";
 import { ResourceManager } from "./ResourceManager";
 import { RESOURCES } from "./resources";
@@ -21,6 +22,9 @@ export function Dashboard({ ctx }: { ctx: AdminContext }) {
   const { email, signOut, signOutEverywhere } = ctx;
   const [active, setActive] = useState(RESOURCES[0].key);
   const def = RESOURCES.find((r) => r.key === active) ?? RESOURCES[0];
+  const [extending, setExtending] = useState(false);
+  const [extended, setExtended] = useState<AdminContext["policy"]>(null);
+  const policy = extended ?? ctx.policy;
 
   return (
     <div className="min-h-dvh">
@@ -63,7 +67,7 @@ export function Dashboard({ ctx }: { ctx: AdminContext }) {
         <ResourceManager key={def.key} def={def} />
 
         <p className="mt-10 font-mono text-xs text-muted">
-          Changes appear on the public site right away. {sessionNote(ctx.policy)}
+          Changes appear on the public site right away. {sessionNote(policy)}
         </p>
         <p className="mt-2 font-mono text-xs text-muted">
           Lost a device or signed in somewhere shared?{" "}
@@ -76,7 +80,16 @@ export function Dashboard({ ctx }: { ctx: AdminContext }) {
           >
             Sign out everywhere
           </button>
+          {policy?.remember && (
+            <>
+              {" · "}
+              <button type="button" onClick={() => setExtending(true)} className="text-easy underline underline-offset-4">
+                Extend by 7 days
+              </button>
+            </>
+          )}
         </p>
+        {extending && <ExtendSession onClose={() => setExtending(false)} onExtended={setExtended} />}
       </div>
     </div>
   );
