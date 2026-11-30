@@ -49,15 +49,15 @@ export default async function HomePage() {
       <section className="border-b border-border">
         <Container className="grid items-center gap-12 pt-14 pb-16 sm:pt-20 sm:pb-24 lg:grid-cols-[1fr_1fr] lg:gap-16">
           <div>
-            <h1 className="headline text-[min(3.4rem,13vw)] sm:text-[4.75rem] lg:text-[4.25rem] xl:text-[5.25rem]">
+            <h1 className="headline text-[min(3.4rem,12vw)] sm:text-[4.75rem] lg:text-[4.25rem] xl:text-[5.25rem]">
               {site.home.headline.match(/[^.!?]+[.!?]?/g)?.map((line) => (
                 <span key={line} className="block whitespace-nowrap">
                   {line.trim()}
                 </span>
               ))}
             </h1>
-            <p className="mt-8 max-w-xl text-lg leading-relaxed text-muted">{site.home.pitch}</p>
-            <div className="mt-10 flex flex-wrap gap-3">
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-pretty text-muted sm:mt-8">{site.home.pitch}</p>
+            <div className="mt-8 flex flex-wrap gap-3 sm:mt-10">
               <ButtonLink href="/join" size="lg">
                 Join the club
               </ButtonLink>
@@ -77,8 +77,8 @@ export default async function HomePage() {
           <ul className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
             {site.home.highlights.map((h) => (
               <li key={h.title} className="border-t border-border pt-6">
-                <h3 className="condensed text-2xl font-bold">{h.title}</h3>
-                <p className="mt-3 leading-relaxed text-muted">{h.text}</p>
+                <h3 className="condensed text-2xl font-bold text-balance">{h.title}</h3>
+                <p className="mt-3 leading-relaxed text-pretty text-muted">{h.text}</p>
               </li>
             ))}
           </ul>
@@ -104,10 +104,10 @@ export default async function HomePage() {
       <section aria-labelledby="road-to-icpc" className="bg-surface py-20 sm:py-28">
         <Container className="grid gap-10 lg:grid-cols-[1.6fr_1fr] lg:items-end">
           <div>
-            <h2 id="road-to-icpc" className="headline text-5xl sm:text-7xl">
+            <h2 id="road-to-icpc" className="headline scroll-mt-24 text-5xl text-balance sm:text-7xl">
               The ICPC East Central regional happens here, at UWindsor.
             </h2>
-            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
+            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-muted">
               Teams of three, one computer, five hours, a dozen problems. We train UWindsor students from their first
               problem all the way to the regional, and we want to send more teams every year.
             </p>

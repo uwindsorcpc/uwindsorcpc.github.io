@@ -234,6 +234,10 @@ const INITIAL: State = {
 export function JudgeDemo() {
   const [state, setState] = useState<State>(INITIAL);
   const rootRef = useRef<HTMLDivElement>(null);
+  // The demo loops forever, so it needs a pause button (WCAG 2.2.2).
+  const [paused, setPaused] = useState(false);
+  const pausedRef = useRef(false);
+  pausedRef.current = paused;
 
   useEffect(() => {
     let cancelled = false;
@@ -247,7 +251,7 @@ export function JudgeDemo() {
     // Waits `ms`, and keeps waiting while the demo is off screen or the tab is hidden.
     const sleep = async (ms: number) => {
       await new Promise((r) => setTimeout(r, ms));
-      while (!cancelled && (!visible || document.hidden)) await new Promise((r) => setTimeout(r, 300));
+      while (!cancelled && (!visible || document.hidden || pausedRef.current)) await new Promise((r) => setTimeout(r, 300));
       if (cancelled) throw new Error("cancelled");
     };
 
@@ -337,17 +341,32 @@ export function JudgeDemo() {
   const judging = phase === "running" || phase === "submitting";
 
   return (
-    <div ref={rootRef} className="overflow-hidden rounded-lg border border-border bg-bg shadow-2xl shadow-black/25">
+    <div ref={rootRef} className="relative overflow-hidden rounded-lg border border-border bg-bg shadow-2xl shadow-black/25">
       <p className="sr-only">
         Animation: a solution to a range-sum problem is written and submitted four times. It gets Time Limit Exceeded,
         then Wrong Answer, then Run Time Error, and finally Accepted.
       </p>
 
+      <button
+        type="button"
+        onClick={() => setPaused((p) => !p)}
+        aria-pressed={paused}
+        aria-label={paused ? "Play the animation" : "Pause the animation"}
+        className="absolute top-0 right-0 inline-flex h-[2.125rem] w-10 items-center justify-center text-muted transition-colors hover:bg-fg/10 hover:text-fg"
+      >
+        {paused ? (
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-3.5" fill="currentColor"><path d="M7 4.5v15l12-7.5z" /></svg>
+        ) : (
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-3.5" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>
+        )}
+      </button>
       <div aria-hidden="true">
         {/* window bar */}
         <div className="flex items-stretch border-b border-border bg-surface">
           <span className="border-t-2 border-t-button bg-bg px-4 py-2 font-mono text-xs text-fg">solution.cpp</span>
           <span className="ml-auto self-center px-4 font-mono text-[11px] text-muted">attempt {state.attempt + 1}/4</span>
+          {/* room for the pause button, which sits outside this aria-hidden block */}
+          <span className="w-10 shrink-0" />
         </div>
 
         {/* problem statement */}
@@ -377,7 +396,7 @@ export function JudgeDemo() {
         {/* submit bar + judge */}
         <div className="flex min-h-[4.75rem] items-center gap-3 border-t border-border bg-surface px-4 py-3">
           <span
-            className={`shrink-0 rounded-md px-3 py-1.5 font-mono text-xs font-semibold transition-all ${
+            className={`shrink-0 rounded-md px-3 py-1.5 font-mono text-xs font-semibold transition-[transform,background-color] motion-reduce:transition-none ${
               phase === "submitting" ? "scale-95 bg-button-hover text-on-accent" : judging ? "bg-button/50 text-on-accent" : "bg-button text-on-accent"
             }`}
           >

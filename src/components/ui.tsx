@@ -23,7 +23,7 @@ export function PageHeader({ title, intro }: { title: string; intro?: ReactNode 
 export function SectionHeading({ id, children, sub }: { id?: string; children: ReactNode; sub?: ReactNode }) {
   return (
     <div className="mb-8 max-w-2xl">
-      <h2 id={id} className="condensed scroll-mt-24 text-3xl font-bold tracking-tight sm:text-4xl">
+      <h2 id={id} className="condensed scroll-mt-24 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
         {children}
       </h2>
       {sub && <p className="mt-2 text-muted">{sub}</p>}
@@ -33,7 +33,7 @@ export function SectionHeading({ id, children, sub }: { id?: string; children: R
 
 const buttonStyles = {
   primary: "bg-button text-on-accent hover:bg-button-hover",
-  secondary: "border border-border text-fg hover:border-fg/60",
+  secondary: "border border-border text-fg hover:border-fg/60 hover:bg-fg/5",
 };
 
 const buttonSizes = {
@@ -50,7 +50,7 @@ type ButtonProps = {
 };
 
 function buttonClass(variant: keyof typeof buttonStyles, size: keyof typeof buttonSizes, className: string) {
-  return `inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-colors ${buttonStyles[variant]} ${buttonSizes[size]} ${className}`;
+  return `inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-colors touch-manipulation ${buttonStyles[variant]} ${buttonSizes[size]} ${className}`;
 }
 
 /** Button-styled link to a page on this site. */
