@@ -137,7 +137,9 @@ update public.members m
 --      last attended within 1 month                  → regular
 --      last attended 1–4 months ago                  → occasional
 --      last attended over 4 months ago               → inactive
--- Returns how many were scanned and who changed.
+-- Returns how many were scanned, who changed, and who has been inactive for
+-- more than 12 months (no check-in in 12 months, or never came and joined
+-- 12+ months ago), so an admin can choose to remove those registrations.
 -- -----------------------------------------------------------------------------
 create or replace function public.scan_member_status()
 returns jsonb
@@ -147,6 +149,7 @@ set search_path = ''
 as $$
 declare
   changes jsonb;
+  stale jsonb;
   total integer;
 begin
   perform private.require_admin();
@@ -192,7 +195,14 @@ begin
   update public.members set status_checked_at = now();
   select count(*) into total from public.members;
 
-  return jsonb_build_object('scanned', total, 'changes', changes);
+  select coalesce(jsonb_agg(jsonb_build_object('id', id, 'name', full_name, 'email', email,
+                                               'joined', created_at, 'last_attended', last_attended_at)
+                            order by coalesce(last_attended_at, created_at)), '[]'::jsonb)
+    into stale
+    from public.members
+   where coalesce(last_attended_at, created_at) < now() - interval '12 months';
+
+  return jsonb_build_object('scanned', total, 'changes', changes, 'stale', stale);
 end;
 $$;
 revoke all on function public.scan_member_status() from public;
@@ -240,7 +250,8 @@ begin
   if major is null then
     raise exception 'Please say whether you are a CS major.' using errcode = '22023';
   end if;
-  if major = 'cs' and course is null then
+  -- Graduate students skip the course question ("does not apply").
+  if major = 'cs' and course is null and p_year_of_study is distinct from 'grad' then
     raise exception 'Please pick how far you are in CS courses.' using errcode = '22023';
   end if;
   if major = 'cs' and p_year_of_study = '1' and course like '2540%' then
@@ -274,7 +285,7 @@ begin
     major,
     case when major = 'non_cs' then nullif(btrim(p_program), '') end,
     nullif(p_year_of_study, ''),
-    case when major = 'cs' then course end,
+    case when major = 'cs' and p_year_of_study is distinct from 'grad' then course end,
     case when major = 'non_cs' then cs_exp end,
     coalesce(nullif(p_experience, ''), 'none'),
     nullif(p_main_language, ''),

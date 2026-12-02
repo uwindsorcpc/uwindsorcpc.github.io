@@ -74,6 +74,7 @@ type Status =
 
 const input =
   "mt-1.5 w-full rounded-lg border border-border bg-bg px-3.5 py-2.5 text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none";
+const select = `${input} appearance-none bg-[url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%239d9d9d'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='m6%209%206%206%206-6'/%3E%3C/svg%3E")] bg-[length:1.1rem] bg-[right_0.85rem_center] bg-no-repeat pr-10 disabled:cursor-not-allowed disabled:opacity-60`;
 const label = "block text-sm font-medium";
 const Req = () => (
   <span className="text-hard" aria-hidden="true">
@@ -104,6 +105,7 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
   const goalsRef = useRef<HTMLFieldSetElement>(null);
 
   const courses = year === "1" ? COURSES.filter(([v]) => !v.startsWith("2540")) : COURSES;
+  const isGrad = year === "grad";
 
   // Coming from check-in or RSVP? Fill in the name and email they already typed.
   // (Handed over through session storage, never the URL.)
@@ -146,7 +148,7 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
       p_major: major,
       p_program: major === "non_cs" ? get("program") : "",
       p_year_of_study: year,
-      p_course_progress: major === "cs" ? course : "",
+      p_course_progress: major === "cs" && !isGrad ? course : "",
       p_cs_experience: major === "non_cs" ? get("cs_experience") : "",
       p_experience: get("experience"),
       p_main_language: get("main_language"),
@@ -268,7 +270,7 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
             <label htmlFor="year_of_study" className={label}>
               Year
             </label>
-            <select id="year_of_study" value={year} onChange={(e) => onYear(e.target.value)} className={input}>
+            <select id="year_of_study" value={year} onChange={(e) => onYear(e.target.value)} className={select}>
               <option value="">Prefer not to say</option>
               {YEARS.map(([v, l]) => (
                 <option key={v} value={v}>
@@ -284,12 +286,23 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
         {major === "cs" && (
           <div>
             <label htmlFor="course_progress" className={label}>
-              How far are you in CS courses? <Req />
+              How far are you in CS courses? {!isGrad && <Req />}
             </label>
-            <select id="course_progress" required value={course} onChange={(e) => setCourse(e.target.value)} className={input}>
-              <option value="" disabled>
-                Pick the furthest one
-              </option>
+            <select
+              id="course_progress"
+              required={!isGrad}
+              disabled={isGrad}
+              value={isGrad ? "na" : course}
+              onChange={(e) => setCourse(e.target.value)}
+              className={select}
+            >
+              {isGrad ? (
+                <option value="na">Does not apply (graduate student)</option>
+              ) : (
+                <option value="" disabled>
+                  Pick the furthest one
+                </option>
+              )}
               {courses.map(([v, l]) => (
                 <option key={v} value={v}>
                   {l}
@@ -319,9 +332,9 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
             <label htmlFor="experience" className={label}>
-              Competitive programming experience
+              Competitive programming experience <Req />
             </label>
-            <select id="experience" name="experience" defaultValue="none" className={input}>
+            <select id="experience" name="experience" required defaultValue="none" className={select}>
               {EXPERIENCE.map(([v, l]) => (
                 <option key={v} value={v}>
                   {l}
@@ -333,7 +346,7 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
             <label htmlFor="main_language" className={label}>
               Main programming language <Opt />
             </label>
-            <select id="main_language" name="main_language" defaultValue="" className={input}>
+            <select id="main_language" name="main_language" defaultValue="" className={select}>
               <option value="">Choose one</option>
               {LANGUAGES.map(([v, l]) => (
                 <option key={v} value={v}>
@@ -372,7 +385,14 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
 
         <fieldset>
           <legend className={label}>
-            Are you interested in programming contests like ICPC? <Req />
+            Are you interested in programming contests like ICPC? <Req />{" "}
+            <Link
+              href="/about#icpc-and-the-east-central-na-regional"
+              target="_blank"
+              className="font-normal text-accent underline underline-offset-4 hover:decoration-2"
+            >
+              What&apos;s ICPC?<span className="sr-only"> (opens in a new tab)</span>
+            </Link>
           </legend>
           <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
             {INTEREST.map(([v, l]) => (
@@ -427,7 +447,7 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
             <label htmlFor="heard_from" className={label}>
               How did you hear about us?
             </label>
-            <select id="heard_from" name="heard_from" defaultValue="" className={input}>
+            <select id="heard_from" name="heard_from" defaultValue="" className={select}>
               <option value="">Choose one</option>
               {HEARD.map(([v, l]) => (
                 <option key={v} value={v}>
@@ -455,9 +475,11 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
       <label className="flex items-start gap-3 text-sm text-muted">
         <input type="checkbox" name="consent" required className="mt-1 size-4 shrink-0 accent-[var(--accent)]" />
         <span>
-          I agree that UWindsor CPC may store these details to contact me about club activities. Only the club&apos;s
-          executives can see them. I can ask for them to be deleted at any time
-          {isPlaceholder(clubEmail) ? "" : ` by emailing ${clubEmail}`}.
+          I agree that UWindsor CPC may store these details to contact me about club activities.{" "}
+          <span className="text-fg">Your data is kept private:</span> it&apos;s stored securely, only the club&apos;s
+          executives can see it, and it&apos;s never shared or sold. You can ask any executive
+          {isPlaceholder(clubEmail) ? "" : `, or email ${clubEmail},`} to delete it at any time, and we will. Registrations
+          inactive for more than a year are removed.
         </span>
       </label>
 
