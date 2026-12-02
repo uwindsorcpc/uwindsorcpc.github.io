@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { DiscordIcon } from "@/components/icons";
 import { FaqList } from "@/components/join/FaqList";
 import { SignupForm } from "@/components/join/SignupForm";
@@ -8,7 +10,7 @@ import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
   title: "Join",
-  description: "Join UWindsor CPC: sign up in two minutes, hop on the Discord, and come to a practice. For students who know the basics of programming.",
+  description: "Join UWindsor CPC: sign up in a few minutes, hop on the Discord, and come to a practice. For students who can already program and want to get better at problem solving.",
   path: "/join",
 });
 
@@ -25,7 +27,7 @@ export default async function JoinPage() {
     <>
       <PageHeader
         title="Join the club"
-        intro="Membership is open to every UWindsor student, from any program or year. It takes about two minutes."
+        intro="Membership is open to every UWindsor student, from any program or year. It takes a few minutes."
       />
 
       <Container className="py-14">
@@ -39,9 +41,11 @@ export default async function JoinPage() {
                 Before you join
               </h3>
               <p className="mt-1 leading-relaxed text-muted">
-                We highly recommend a basic grounding in programming: you have taken, or are taking, COMP-1400 (the intro
-                programming course in C), or you&apos;re comfortable with variables, conditionals, loops, functions and arrays
-                in any language. You don&apos;t need any competitive programming experience.
+                We teach competitive programming, not programming basics.{" "}
+                <Link href="/about#who-its-for" className="font-medium text-accent underline underline-offset-4 hover:decoration-2">
+                  See what you should know before joining
+                </Link>
+                . It&apos;s a recommendation, not a requirement.
               </p>
             </aside>
             <SignupForm clubEmail={site.email} />

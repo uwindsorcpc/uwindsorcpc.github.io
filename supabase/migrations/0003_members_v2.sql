@@ -1,0 +1,302 @@
+-- =============================================================================
+-- UWindsor CPC: richer member sign-ups, attendance stats and the Scan button.
+--
+-- Run in Supabase → SQL Editor AFTER 0001_schema.sql and 0002_attendance.sql.
+-- Safe to re-run. It only ADDS columns and functions: no member data is
+-- deleted. Members who signed up before this have the new fields blank.
+--
+-- Adding another field later follows the same pattern:
+--   alter table public.members add column if not exists <name> <type> <check>;
+--   (nullable or with a default, so existing rows stay valid), then update
+--   submit_signup() below and the Join form.
+-- =============================================================================
+
+-- -----------------------------------------------------------------------------
+-- 1. New member fields (all blank for existing members)
+-- -----------------------------------------------------------------------------
+alter table public.members add column if not exists major text
+  check (major in ('cs', 'non_cs'));
+alter table public.members add column if not exists course_progress text
+  check (course_progress in ('1400_ip', '1400_done', '1410_ip', '1410_done', '2540_ip', '2540_done'));
+alter table public.members add column if not exists cs_experience text
+  check (char_length(cs_experience) <= 1000);
+alter table public.members add column if not exists main_language text
+  check (main_language in ('cpp', 'python', 'java', 'other'));
+alter table public.members add column if not exists goals text[] not null default '{}'
+  check (goals <@ array['interviews', 'problem_solving', 'contests', 'community', 'fun']);
+alter table public.members add column if not exists contest_interest text
+  check (contest_interest in ('yes', 'maybe', 'no'));
+alter table public.members add column if not exists kattis_handle text
+  check (kattis_handle ~ '^[A-Za-z0-9_.-]{2,40}$');
+alter table public.members add column if not exists leetcode_handle text
+  check (leetcode_handle ~ '^[A-Za-z0-9_.-]{2,40}$');
+alter table public.members add column if not exists discord_username text
+  check (discord_username ~ '^[a-z0-9_.]{2,32}$');
+alter table public.members add column if not exists heard_from text
+  check (heard_from in ('discord', 'instagram', 'friend', 'poster', 'class', 'event', 'other'));
+alter table public.members add column if not exists about text
+  check (char_length(about) <= 1000);
+
+-- Attendance stats, kept up to date automatically (see section 3).
+alter table public.members add column if not exists events_attended integer not null default 0;
+alter table public.members add column if not exists contests_attended integer not null default 0;
+alter table public.members add column if not exists last_attended_at timestamptz;
+alter table public.members add column if not exists status_checked_at timestamptz;
+
+-- -----------------------------------------------------------------------------
+-- 2. Status: new | regular | occasional | inactive (set by Scan, or by hand)
+-- -----------------------------------------------------------------------------
+alter table public.members drop constraint if exists members_status_check;
+update public.members set status = 'new' where status not in ('new', 'regular', 'occasional', 'inactive');
+alter table public.members add constraint members_status_check
+  check (status in ('new', 'regular', 'occasional', 'inactive'));
+
+-- -----------------------------------------------------------------------------
+-- 3. Attendance stats. Matched by email, so check-ins made as a guest count
+--    once that person signs up.
+-- -----------------------------------------------------------------------------
+create or replace function private.refresh_member_stats(p_email text)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  update public.members m
+     set events_attended   = coalesce(s.events, 0),
+         contests_attended = coalesce(s.contests, 0),
+         last_attended_at  = s.last_at
+    from (select count(distinct a.event_id)                                   as events,
+                 count(distinct a.event_id) filter (where e.type = 'contest') as contests,
+                 max(a.checked_in_at)                                         as last_at
+            from public.attendance a
+            join public.events e on e.id = a.event_id
+           where lower(a.email) = lower(p_email)) s
+   where lower(m.email) = lower(p_email);
+$$;
+revoke all on function private.refresh_member_stats(text) from public;
+
+create or replace function private.attendance_changed()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if tg_op in ('UPDATE', 'DELETE') then
+    perform private.refresh_member_stats(old.email);
+  end if;
+  if tg_op in ('INSERT', 'UPDATE') and (tg_op = 'INSERT' or new.email is distinct from old.email) then
+    perform private.refresh_member_stats(new.email);
+  end if;
+  return null;
+end;
+$$;
+revoke all on function private.attendance_changed() from public;
+
+drop trigger if exists member_stats on public.attendance;
+create trigger member_stats after insert or update or delete on public.attendance
+  for each row execute function private.attendance_changed();
+
+-- A new sign-up picks up any check-ins they made earlier as a guest.
+create or replace function private.member_created()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform private.refresh_member_stats(new.email);
+  return null;
+end;
+$$;
+revoke all on function private.member_created() from public;
+
+drop trigger if exists member_stats_on_signup on public.members;
+create trigger member_stats_on_signup after insert on public.members
+  for each row execute function private.member_created();
+
+-- Fill in stats for everyone who already exists.
+update public.members m
+   set events_attended   = coalesce(s.events, 0),
+       contests_attended = coalesce(s.contests, 0),
+       last_attended_at  = s.last_at
+  from public.members mm
+  left join lateral (
+    select count(distinct a.event_id)                                   as events,
+           count(distinct a.event_id) filter (where e.type = 'contest') as contests,
+           max(a.checked_in_at)                                         as last_at
+      from public.attendance a
+      join public.events e on e.id = a.event_id
+     where lower(a.email) = lower(mm.email)) s on true
+ where m.id = mm.id;
+
+-- -----------------------------------------------------------------------------
+-- 4. Scan (admins only): recount attendance and set everyone's status.
+--      joined < 4 months ago                         → new
+--      never attended                                → inactive
+--      last attended within 1 month                  → regular
+--      last attended 1–4 months ago                  → occasional
+--      last attended over 4 months ago               → inactive
+-- Returns how many were scanned and who changed.
+-- -----------------------------------------------------------------------------
+create or replace function public.scan_member_status()
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  changes jsonb;
+  total integer;
+begin
+  perform private.require_admin();
+
+  -- Recount first, so the rules use fresh numbers.
+  update public.members m
+     set events_attended   = coalesce(s.events, 0),
+         contests_attended = coalesce(s.contests, 0),
+         last_attended_at  = s.last_at
+    from public.members mm
+    left join lateral (
+      select count(distinct a.event_id)                                   as events,
+             count(distinct a.event_id) filter (where e.type = 'contest') as contests,
+             max(a.checked_in_at)                                         as last_at
+        from public.attendance a
+        join public.events e on e.id = a.event_id
+       where lower(a.email) = lower(mm.email)) s on true
+   where m.id = mm.id;
+
+  with decided as (
+    select id, full_name, email, status as old_status,
+           case
+             when created_at > now() - interval '4 months' then 'new'
+             when last_attended_at is null then 'inactive'
+             when last_attended_at > now() - interval '1 month' then 'regular'
+             when last_attended_at > now() - interval '4 months' then 'occasional'
+             else 'inactive'
+           end as new_status
+      from public.members
+  ),
+  changed as (
+    update public.members m
+       set status = d.new_status
+      from decided d
+     where m.id = d.id and m.status is distinct from d.new_status
+    returning d.full_name, d.email, d.old_status, d.new_status
+  )
+  select coalesce(jsonb_agg(jsonb_build_object('name', full_name, 'email', email, 'from', old_status, 'to', new_status)
+                            order by new_status, full_name), '[]'::jsonb)
+    into changes
+    from changed;
+
+  update public.members set status_checked_at = now();
+  select count(*) into total from public.members;
+
+  return jsonb_build_object('scanned', total, 'changes', changes);
+end;
+$$;
+revoke all on function public.scan_member_status() from public;
+grant execute on function public.scan_member_status() to authenticated;
+
+-- -----------------------------------------------------------------------------
+-- 5. Sign-up function with the new fields (replaces the old one)
+-- -----------------------------------------------------------------------------
+drop function if exists public.submit_signup(text, text, text, text, text, text, boolean);
+
+create or replace function public.submit_signup(
+  p_full_name         text,
+  p_email             text,
+  p_major             text,
+  p_program           text,
+  p_year_of_study     text,
+  p_course_progress   text,
+  p_cs_experience     text,
+  p_experience        text,
+  p_main_language     text,
+  p_goals             text[],
+  p_contest_interest  text,
+  p_codeforces_handle text,
+  p_kattis_handle     text,
+  p_leetcode_handle   text,
+  p_discord_username  text,
+  p_heard_from        text,
+  p_about             text,
+  p_consent           boolean
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  major  text := nullif(p_major, '');
+  course text := nullif(p_course_progress, '');
+  cs_exp text := nullif(btrim(p_cs_experience), '');
+  goals  text[] := coalesce((select array_agg(distinct g) from unnest(p_goals) g where g <> ''), '{}');
+begin
+  if p_consent is distinct from true then
+    raise exception 'Consent is required to sign up.' using errcode = '22023';
+  end if;
+  if major is null then
+    raise exception 'Please say whether you are a CS major.' using errcode = '22023';
+  end if;
+  if major = 'cs' and course is null then
+    raise exception 'Please pick how far you are in CS courses.' using errcode = '22023';
+  end if;
+  if major = 'cs' and p_year_of_study = '1' and course like '2540%' then
+    raise exception 'COMP-2540 is a 2nd-year course. Please check your year or course.' using errcode = '22023';
+  end if;
+  if major = 'non_cs' and cs_exp is null then
+    raise exception 'Please describe any CS courses or programming experience.' using errcode = '22023';
+  end if;
+  if cardinality(goals) = 0 then
+    raise exception 'Please pick at least one goal.' using errcode = '22023';
+  end if;
+  if nullif(p_contest_interest, '') is null then
+    raise exception 'Please say whether you are interested in programming contests.' using errcode = '22023';
+  end if;
+
+  -- Simple flood guard against scripted spam.
+  if (select count(*) from public.members where created_at > now() - interval '1 minute') >= 20 then
+    raise exception 'Too many sign-ups right now. Please try again in a minute.' using errcode = '53400';
+  end if;
+
+  -- Duplicate emails are silently ignored, so the form never reveals
+  -- whether someone is already a member.
+  insert into public.members (
+    full_name, email, major, program, year_of_study, course_progress, cs_experience, experience,
+    main_language, goals, contest_interest, codeforces_handle, kattis_handle, leetcode_handle,
+    discord_username, heard_from, about, consented_at
+  )
+  values (
+    btrim(p_full_name),
+    lower(btrim(p_email)),
+    major,
+    case when major = 'non_cs' then nullif(btrim(p_program), '') end,
+    nullif(p_year_of_study, ''),
+    case when major = 'cs' then course end,
+    case when major = 'non_cs' then cs_exp end,
+    coalesce(nullif(p_experience, ''), 'none'),
+    nullif(p_main_language, ''),
+    goals,
+    p_contest_interest,
+    nullif(btrim(p_codeforces_handle), ''),
+    nullif(btrim(p_kattis_handle), ''),
+    nullif(btrim(p_leetcode_handle), ''),
+    lower(nullif(btrim(p_discord_username), '')),
+    nullif(p_heard_from, ''),
+    nullif(btrim(p_about), ''),
+    now()
+  )
+  on conflict ((lower(email))) do nothing;
+end;
+$$;
+revoke all on function public.submit_signup(text, text, text, text, text, text, text, text, text, text[], text, text, text, text, text, text, text, boolean) from public;
+grant execute on function public.submit_signup(text, text, text, text, text, text, text, text, text, text[], text, text, text, text, text, text, text, boolean) to anon, authenticated;
+
+-- -----------------------------------------------------------------------------
+-- 6. FAQ answer that matches the new "Who it's for" section
+-- -----------------------------------------------------------------------------
+update public.faqs
+   set answer = 'Some, yes. We teach competitive programming, not programming basics. At the least, you should have completed COMP-1400. Being in COMP-1410 is better, and having completed COMP-2540 is ideal. These are recommendations, not requirements: if you''re not in CS, comfort with variables, loops, conditionals, functions and arrays in any language is enough. See "Who it''s for" on the About page.'
+ where question = 'Do I need programming experience?';

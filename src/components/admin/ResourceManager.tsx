@@ -150,6 +150,7 @@ export function ResourceManager({ def }: { def: ResourceDef }) {
             Export CSV
           </button>
         )}
+        {def.actions?.(reload)}
         <span className="ml-auto font-mono text-xs text-muted">{rows ? `${shown.length} of ${rows.length}` : ""}</span>
       </div>
 

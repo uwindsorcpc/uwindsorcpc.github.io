@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { CLUB_TIMEZONE, formatEventDate, utcMsToZoned, zonedToUtcMs } from "@/lib/time";
 import { TEAM_LINK_KEYS, platformOf } from "@/lib/db/types";
 import type { FieldDef, FormValues } from "./fields";
+import { ScanMembers } from "./ScanMembers";
 
 export type Row = Record<string, unknown> & { id: string };
 
@@ -24,6 +25,8 @@ export type ResourceDef = {
   canCreate?: boolean;
   searchText?: (row: Row) => string;
   csv?: boolean;
+  /** Extra toolbar buttons (e.g. Scan on Members). `reload` refreshes the table. */
+  actions?: (reload: () => void) => ReactNode;
 };
 
 /* ------------------------------ generic mapping ----------------------------- */
@@ -84,6 +87,23 @@ const published = (row: Row) =>
   );
 const publishedField: FieldDef = { name: "published", label: "Published (visible on the site)", kind: "checkbox" };
 const orderField: FieldDef = { name: "sort_order", label: "Order", kind: "number", help: "Lower numbers show first." };
+const COURSE_OPTIONS: [string, string][] = [
+  ["1400_ip", "Taking COMP-1400"],
+  ["1400_done", "Completed COMP-1400"],
+  ["1410_ip", "Taking COMP-1410"],
+  ["1410_done", "Completed COMP-1410"],
+  ["2540_ip", "Taking COMP-2540"],
+  ["2540_done", "Completed COMP-2540"],
+];
+const courseLabel = (v: unknown) => COURSE_OPTIONS.find(([k]) => k === v)?.[1] ?? "";
+const GOAL_LABELS: Record<string, string> = {
+  interviews: "Interviews",
+  problem_solving: "Problem solving",
+  contests: "Contests",
+  community: "Community",
+  fun: "Fun",
+};
+
 const dateOnly = (iso: unknown) => formatEventDate(Date.parse(`${s(iso)}T12:00:00Z`), CLUB_TIMEZONE);
 
 /* -------------------------------- resources -------------------------------- */
@@ -158,23 +178,56 @@ export const RESOURCES: ResourceDef[] = [
     fields: [
       { name: "full_name", label: "Full name", kind: "text", required: true, maxLength: 100 },
       { name: "email", label: "Email", kind: "email", required: true, maxLength: 254 },
-      { name: "program", label: "Program", kind: "text", maxLength: 100 },
+      { name: "status", label: "Status (Scan sets this; you can change it)", kind: "select", required: true, options: [["new", "New"], ["regular", "Regular"], ["occasional", "Occasional"], ["inactive", "Inactive"]] },
+      { name: "major", label: "Major", kind: "select", options: [["cs", "CS"], ["non_cs", "Non-CS"]] },
+      { name: "program", label: "Program (non-CS)", kind: "text", maxLength: 100 },
       { name: "year_of_study", label: "Year", kind: "select", options: [["1", "1st"], ["2", "2nd"], ["3", "3rd"], ["4", "4th"], ["5+", "5th+"], ["grad", "Graduate"], ["other", "Other"]] },
-      { name: "experience", label: "Experience", kind: "select", required: true, options: [["none", "None"], ["beginner", "Beginner"], ["intermediate", "Intermediate"], ["advanced", "Advanced"]] },
+      { name: "course_progress", label: "Furthest CS course", kind: "select", options: COURSE_OPTIONS },
+      { name: "experience", label: "CP experience", kind: "select", required: true, options: [["none", "None"], ["beginner", "Beginner"], ["intermediate", "Intermediate"], ["advanced", "Advanced"]] },
+      { name: "main_language", label: "Main language", kind: "select", options: [["cpp", "C++"], ["python", "Python"], ["java", "Java"], ["other", "Other"]] },
+      { name: "contest_interest", label: "Interested in contests like ICPC", kind: "select", options: [["yes", "Yes"], ["maybe", "Maybe"], ["no", "No"]] },
       { name: "codeforces_handle", label: "Codeforces handle", kind: "text", maxLength: 24 },
-      { name: "status", label: "Status", kind: "select", required: true, options: [["new", "New"], ["active", "Active"], ["inactive", "Inactive"]] },
+      { name: "kattis_handle", label: "Kattis username", kind: "text", maxLength: 40 },
+      { name: "leetcode_handle", label: "LeetCode username", kind: "text", maxLength: 40 },
+      { name: "discord_username", label: "Discord username", kind: "text", maxLength: 32 },
+      { name: "heard_from", label: "Heard about us from", kind: "select", options: [["discord", "Discord"], ["instagram", "Instagram"], ["friend", "A friend"], ["poster", "A poster"], ["class", "A class or professor"], ["event", "An event"], ["other", "Other"]] },
+      { name: "cs_experience", label: "CS / programming experience (non-CS)", kind: "textarea", maxLength: 1000, wide: true },
+      { name: "about", label: "Anything else they told us", kind: "textarea", maxLength: 1000, wide: true },
       { name: "notes", label: "Private notes (admins only)", kind: "textarea", maxLength: 2000, wide: true },
     ],
     columns: [
       { label: "Joined", render: (r) => dateOnly(s(r.created_at).slice(0, 10)) },
       { label: "Name", render: (r) => s(r.full_name) },
       { label: "Email", render: (r) => <span className="font-mono text-xs">{s(r.email)}</span> },
-      { label: "Program / year", render: (r) => [s(r.program), s(r.year_of_study)].filter(Boolean).join(" · ") },
-      { label: "Experience", render: (r) => s(r.experience) },
+      {
+        label: "Background",
+        render: (r) =>
+          r.major === "cs"
+            ? ["CS", courseLabel(r.course_progress), s(r.year_of_study) && `yr ${s(r.year_of_study)}`].filter(Boolean).join(" · ")
+            : r.major === "non_cs"
+              ? ["Non-CS", s(r.program)].filter(Boolean).join(" · ")
+              : [s(r.program), s(r.year_of_study)].filter(Boolean).join(" · "),
+      },
+      { label: "Goals", render: (r) => <span className="text-xs">{(Array.isArray(r.goals) ? r.goals : []).map((g) => GOAL_LABELS[g as string] ?? g).join(", ")}</span> },
+      {
+        label: "Attended",
+        render: (r) => (
+          <span className="font-mono text-xs whitespace-nowrap">
+            {Number(r.events_attended ?? 0)}
+            {Number(r.contests_attended ?? 0) > 0 && <span className="text-muted"> ({Number(r.contests_attended)} contests)</span>}
+          </span>
+        ),
+      },
+      { label: "Last attended", render: (r) => (r.last_attended_at ? dateOnly(s(r.last_attended_at).slice(0, 10)) : <span className="text-muted">never</span>) },
       { label: "Status", render: (r) => <span className="font-mono text-xs">{s(r.status)}</span> },
     ],
     describe: (r) => `${s(r.full_name)} (${s(r.email)})`,
-    searchText: (r) => [r.full_name, r.email, r.program, r.codeforces_handle, r.notes].map(s).join(" ").toLowerCase(),
+    searchText: (r) =>
+      [r.full_name, r.email, r.program, r.status, r.codeforces_handle, r.kattis_handle, r.leetcode_handle, r.discord_username, r.cs_experience, r.about, r.notes]
+        .map(s)
+        .join(" ")
+        .toLowerCase(),
+    actions: (reload) => <ScanMembers onDone={reload} />,
   },
   {
     key: "attendance",

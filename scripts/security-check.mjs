@@ -54,14 +54,26 @@ await check("sign-up function rejects missing consent", async () => {
   const res = await db.rpc("submit_signup", {
     p_full_name: "Security check",
     p_email: "security-check@example.invalid",
+    p_major: "cs",
     p_program: "",
     p_year_of_study: "",
+    p_course_progress: "1400_done",
+    p_cs_experience: "",
     p_experience: "none",
+    p_main_language: "",
+    p_goals: ["fun"],
+    p_contest_interest: "yes",
     p_codeforces_handle: "",
+    p_kattis_handle: "",
+    p_leetcode_handle: "",
+    p_discord_username: "",
+    p_heard_from: "",
+    p_about: "",
     p_consent: false,
   });
   return res.error?.code === "22023";
 });
+await check("public can't run the member status Scan", async () => refused(await db.rpc("scan_member_status")));
 await check("cannot upload to team-photos", async () =>
   refused(await db.storage.from("team-photos").upload(`security-check-${Date.now()}.txt`, new Blob(["x"]), { contentType: "image/png" })),
 );

@@ -186,6 +186,7 @@ code {
   font-weight: 750;
   line-height: 1.15;
   margin: 3rem 0 0.75rem;
+  scroll-margin-top: 6rem;
 }
 .prose-content h3 {
   font-weight: 650;

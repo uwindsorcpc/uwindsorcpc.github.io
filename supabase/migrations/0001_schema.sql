@@ -8,7 +8,7 @@
 --   • Public content (events, team, contests, problems, FAQ):
 --       anyone may READ published rows; only admins may change anything.
 --   • Member sign-ups: nobody but admins can read, change or count them.
---       The public Join form can only call submit_signup(), which inserts
+--       The public Join form can only call submit_signup() (0003), which inserts
 --       one row and returns nothing.
 --   • An "admin" is a user listed in public.admins who signed in WITH 2FA
 --       (assurance level aal2). A password alone is never enough.
@@ -144,7 +144,7 @@ create table if not exists public.members (
   year_of_study     text check (year_of_study in ('1', '2', '3', '4', '5+', 'grad', 'other')),
   experience        text not null default 'none' check (experience in ('none', 'beginner', 'intermediate', 'advanced')),
   codeforces_handle text check (codeforces_handle ~ '^[A-Za-z0-9_.-]{3,24}$'),
-  status            text not null default 'new' check (status in ('new', 'active', 'inactive')),
+  status            text not null default 'new' check (status in ('new', 'regular', 'occasional', 'inactive')),
   notes             text check (char_length(notes) <= 2000),
   consented_at      timestamptz not null,
   created_at        timestamptz not null default now(),
@@ -211,7 +211,7 @@ begin
 end $$;
 
 -- Members: admins only. The public has no access at all (not even insert);
--- the Join form goes through submit_signup() below.
+-- the Join form goes through submit_signup() (0003_members_v2.sql).
 alter table public.members enable row level security;
 grant select, update, delete on public.members to authenticated;
 
@@ -237,49 +237,11 @@ create policy "Users can see their own admin row" on public.admins
   for select to authenticated using (user_id = (select auth.uid()));
 
 -- -----------------------------------------------------------------------------
--- Public sign-up function (the only way the public can write anything)
+-- Public sign-up function: defined in 0003_members_v2.sql (with all the Join
+-- form fields). The original 7-field version is removed so re-running this
+-- file never brings it back.
 -- -----------------------------------------------------------------------------
-create or replace function public.submit_signup(
-  p_full_name         text,
-  p_email             text,
-  p_program           text,
-  p_year_of_study     text,
-  p_experience        text,
-  p_codeforces_handle text,
-  p_consent           boolean
-)
-returns void
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  if p_consent is distinct from true then
-    raise exception 'Consent is required to sign up.' using errcode = '22023';
-  end if;
-
-  -- Simple flood guard against scripted spam.
-  if (select count(*) from public.members where created_at > now() - interval '1 minute') >= 20 then
-    raise exception 'Too many sign-ups right now. Please try again in a minute.' using errcode = '53400';
-  end if;
-
-  -- Duplicate emails are silently ignored, so the form never reveals
-  -- whether someone is already a member.
-  insert into public.members (full_name, email, program, year_of_study, experience, codeforces_handle, consented_at)
-  values (
-    btrim(p_full_name),
-    lower(btrim(p_email)),
-    nullif(btrim(p_program), ''),
-    nullif(p_year_of_study, ''),
-    coalesce(nullif(p_experience, ''), 'none'),
-    nullif(btrim(p_codeforces_handle), ''),
-    now()
-  )
-  on conflict ((lower(email))) do nothing;
-end;
-$$;
-revoke all on function public.submit_signup(text, text, text, text, text, text, boolean) from public;
-grant execute on function public.submit_signup(text, text, text, text, text, text, boolean) to anon, authenticated;
+drop function if exists public.submit_signup(text, text, text, text, text, text, boolean);
 
 -- -----------------------------------------------------------------------------
 -- Team photo storage: anyone can view, only admins can upload or delete.

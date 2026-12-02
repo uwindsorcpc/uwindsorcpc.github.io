@@ -50,5 +50,14 @@ export function readTemplate(file: "template.cpp" | "template.java" | "template.
 /** Renders a Markdown file from /content to HTML (content is written by the execs). */
 export function readMarkdown(file: string): string {
   const md = fs.readFileSync(path.join(CONTENT_DIR, file), "utf8").replace(/<!--[\s\S]*?-->/g, "");
-  return marked.parse(md, { async: false });
+  const html = marked.parse(md, { async: false });
+  // Give each section heading an id, so other pages can link to it (e.g. /about#who-its-for).
+  return html.replace(/<h2>(.*?)<\/h2>/g, (_, text: string) => {
+    const id = text
+      .replace(/<[^>]+>|&[^;]+;/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+    return `<h2 id="${id}">${text}</h2>`;
+  });
 }

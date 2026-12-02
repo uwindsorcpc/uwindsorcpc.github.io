@@ -68,7 +68,7 @@ Go to **https://uwindsorcpc.github.io/admin**. It isn't linked anywhere on the s
 - **Event times** are Windsor time. The site handles daylight saving and visitors in other time zones, and events move from "Upcoming" to "Past" on their own.
 - **Team photos** upload straight from the form (JPG/PNG/WebP, under 2 MB).
 - **Problems** show up under Resources on the Kattis, Codeforces or LeetCode page, picked automatically from the link you paste (any other site isn't shown). The text on those pages is in `content/resources.json` → `platformPages`. **Tags** (comma-separated) and **Rating** (Kattis difficulty like 2.4, or Codeforces rating like 1200; blank for LeetCode) power the search bar on those pages.
-- **Members** can be searched and exported to CSV. They can't be added from the admin page, only through the Join form. To handle a deletion request, find the person and click **Delete**.
+- **Members** can be searched and exported to CSV. They can't be added from the admin page, only through the Join form. To handle a deletion request, find the person and click **Delete**. **Scan statuses** recounts everyone's attendance and sets their status: *New* (joined under 4 months ago), *Regular* (attended in the last month), *Occasional* (last attended 1–4 months ago) or *Inactive* (nothing in 4+ months, or never came). You can still change a status by hand; the next Scan applies the rules again. *Attended* counts every event someone checked in to (contests shown separately), including check-ins they made as a guest before signing up.
 
 ### Running check-in at an event
 
@@ -83,6 +83,17 @@ Go to **https://uwindsorcpc.github.io/admin**. It isn't linked anywhere on the s
 7. Afterwards, **`/admin` → Attendance** has everyone (notes included), with search and CSV export. There's no public list of who checked in; only the projector shows screen names.
 
 **RSVPs:** upcoming events on `/events` have an **RSVP** button (same member/guest flow, plus *Add to calendar*). Counts show as "12 going"; the names are in **`/admin` → RSVPs**.
+
+### Adding a new member field later
+
+Existing members are never touched by adding a field. In the SQL Editor:
+
+```sql
+alter table public.members add column if not exists dietary_needs text
+  check (char_length(dietary_needs) <= 200);   -- blank (null) for everyone who already signed up
+```
+
+Use `if not exists` so the line is safe to run twice, and either allow blanks (no `not null`) or give a `default`, so existing rows stay valid. Then add the field to `submit_signup()` in `0003_members_v2.sql` (drop the old version first, since its parameter list changes), to the Join form (`src/components/join/SignupForm.tsx`) and to Admin → Members (`src/components/admin/resources.tsx`). Never use `drop table` or `drop column` on members unless you mean to delete that data.
 
 ### Adding another admin
 1. In Supabase: **Authentication → Users → Add user → Create new user**. Enter their email and a temporary password, and tick **Auto Confirm User**. Share the password with them privately; they should change it later.
@@ -118,7 +129,7 @@ Hiding the `/admin` URL is not the protection; the repo is public. The protectio
 ### Rules for whoever maintains this
 
 1. **Never** put the Supabase **secret / service_role key** or the **database password** in this repo, a GitHub secret, chat, or a screenshot.
-2. Any new table needs Row Level Security **and** explicit rules. Add it as a new numbered file in `supabase/migrations/` (e.g. `0003_….sql`), copying the pattern in the existing files, which stop with an error if any table is left without RLS.
+2. Any new table needs Row Level Security **and** explicit rules. Add it as a new numbered file in `supabase/migrations/` (e.g. `0004_….sql`), copying the pattern in the existing files, which stop with an error if any table is left without RLS.
 3. Keep 2FA on for every admin, and on the GitHub and Supabase accounts that own the project.
 4. Collect only what the club needs. Never collect student numbers.
 
@@ -127,10 +138,11 @@ Hiding the `/admin` URL is not the protection; the repo is public. The protectio
 | File                                  | What it is                                                                  |
 | ------------------------------------- | --------------------------------------------------------------------------- |
 | `supabase/migrations/0001_schema.sql` | Tables, security rules, sign-up function, photo storage. Safe to re-run.    |
-| `supabase/migrations/0002_attendance.sql` | Check-in, attendance, RSVPs, the public board. Safe to re-run.         |
+| `supabase/migrations/0002_attendance.sql` | Check-in, attendance, RSVPs. Safe to re-run.                           |
+| `supabase/migrations/0003_members_v2.sql` | Join form fields, sign-up function, attendance stats, Scan. Safe to re-run. |
 | `supabase/seed.sql`                   | The sample content. Run once on a fresh database (running it twice duplicates rows). |
 
-To set up a fresh Supabase project: create it in **Canada (Central)**, turn off public sign-ups (**Authentication → Sign In / Providers**), run `0001_schema.sql`, then `seed.sql`, then `0002_attendance.sql` in the SQL Editor, then add an admin as above. Put the new Project URL and publishable key in `src/lib/supabase/config.ts`.
+To set up a fresh Supabase project: create it in **Canada (Central)**, turn off public sign-ups (**Authentication → Sign In / Providers**), run `0001_schema.sql`, then `seed.sql`, then `0002_attendance.sql`, then `0003_members_v2.sql` in the SQL Editor, then add an admin as above. Put the new Project URL and publishable key in `src/lib/supabase/config.ts`.
 
 **Free-plan notes:** Supabase pauses free projects after a week without activity. The daily rebuild (below) reads the database, which keeps it awake. The free plan has no automatic backups, so export important data (for example **Members → Export CSV**) now and then and store it somewhere private, never in this repo.
 

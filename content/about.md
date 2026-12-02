@@ -21,17 +21,17 @@ You don't need to know any of this yet. That's what the club is for.
 
 ## Who it's for
 
-CPC is for students who already know the basics of programming and want to get much better at using them.
+CPC is for students who already know how to program and want to get much better at solving problems with code. We teach **competitive programming** (algorithms, data structures, contest strategy), not programming basics, so you'll get the most out of it with some background first.
 
-We highly recommend that you have taken, or are currently taking, **COMP-1400** (the intro programming course in C), or that you're comfortable with these basics in any language:
+These are **recommendations, not requirements**. Anyone at UWindsor can join.
 
-- variables, input and output
-- conditionals (`if` / `else`)
-- loops (`for`, `while`)
-- functions
-- arrays
+- **The least we recommend:** you've **completed COMP-1400**.
+- **Better:** you're **taking COMP-1410**, or have finished it.
+- **Best:** you've **completed COMP-2540**, so arrays, recursion, sorting and basic data structures already feel familiar.
 
-You don't need any competitive programming experience. If you know these, we'll take it from there.
+**Not in Computer Science?** You're very welcome. Aim for the same level in any language: comfortable writing small programs with variables, input and output, conditionals, loops, functions and arrays.
+
+You don't need any competitive programming experience. That's what we're here for.
 
 ## Why it's worth your time
 
