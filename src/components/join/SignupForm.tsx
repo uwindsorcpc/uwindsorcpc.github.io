@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { clearPrefill, readPrefill } from "@/lib/attendance";
 import { publicDb } from "@/lib/supabase/clients";
@@ -29,10 +29,10 @@ const COURSES = [
 ] as const;
 
 const EXPERIENCE = [
-  ["none", "New to competitive programming"],
-  ["beginner", "Beginner: solved a few problems"],
-  ["intermediate", "Intermediate: comfortable with common algorithms"],
-  ["advanced", "Advanced: competed before (ICPC, Codeforces…)"],
+  ["none", "New to it"],
+  ["beginner", "Beginner: a few problems solved"],
+  ["intermediate", "Intermediate: know common algorithms"],
+  ["advanced", "Advanced: competed before"],
 ] as const;
 
 const LANGUAGES = [
@@ -84,12 +84,19 @@ const Req = () => (
 const Opt = () => <span className="font-normal text-muted">(optional)</span>;
 const HANDLE = { pattern: "[A-Za-z0-9_.\\-]{2,40}", title: "Letters, numbers, dots, dashes or underscores" };
 
+/**
+ * One titled part of the form. A plain <div role="group"> rather than a grid
+ * <fieldset>: some Android browsers draw grid fieldsets wrongly (content cut off).
+ */
 function Group({ title, children }: { title: string; children: ReactNode }) {
+  const id = useId();
   return (
-    <fieldset className="grid gap-5 border-t border-border pt-6">
-      <legend className="condensed -mt-1 pr-3 text-xl font-bold">{title}</legend>
-      {children}
-    </fieldset>
+    <div role="group" aria-labelledby={id} className="border-t border-border pt-6">
+      <h3 id={id} className="condensed text-xl font-bold">
+        {title}
+      </h3>
+      <div className="mt-5 flex flex-col gap-5">{children}</div>
+    </div>
   );
 }
 
@@ -480,7 +487,7 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
 
       <label className="flex items-start gap-3 text-sm text-muted">
         <input type="checkbox" name="consent" required className="mt-1 size-4 shrink-0 accent-[var(--accent)]" />
-        <span>
+        <span className="min-w-0 break-words">
           I agree that UWindsor CPC may store these details to contact me about club activities.{" "}
           <span className="text-fg">Your data is kept private:</span> it&apos;s stored securely, only the club&apos;s
           executives can see it, and it&apos;s never shared or sold. You can ask any executive

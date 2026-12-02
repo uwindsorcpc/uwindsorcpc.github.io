@@ -32,7 +32,7 @@ export default async function JoinPage() {
       />
 
       <Container className="py-14">
-        <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:gap-12">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-12 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:gap-12">
           <section aria-labelledby="signup" className="rounded-lg bg-surface p-6 sm:p-10">
             <h2 id="signup" className="condensed text-3xl font-bold">
               Become a member
@@ -90,7 +90,7 @@ export default async function JoinPage() {
                 </li>
               ))}
             </ol>
-            <p className="mt-10 border-t border-border pt-5 text-sm text-muted">
+            <p className="mt-10 border-t border-border pt-5 text-sm break-words text-muted">
               Questions before you sign up? Email{" "}
               {isPlaceholder(site.email) ? (
                 <span className="text-fg">{site.email}</span>

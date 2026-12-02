@@ -33,8 +33,9 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-bg/85 backdrop-blur-md">
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" onClick={close} className="shrink-0 rounded-md" aria-label="UWindsor CPC home">
-          <Logo />
+        <Link href="/" onClick={close} className="min-w-0 shrink rounded-md" aria-label="UWindsor CPC home">
+          {/* shrinks instead of pushing the buttons off screen when phone text is enlarged */}
+          <Logo className="h-6 max-w-full" />
         </Link>
 
         <ul className="hidden items-center gap-1 lg:flex">
@@ -51,7 +52,7 @@ export function Navbar() {
           ))}
         </ul>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <ThemeToggle />
           <Link
             href="/join"
