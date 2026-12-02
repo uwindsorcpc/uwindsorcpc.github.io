@@ -14,8 +14,9 @@ export const metadata = pageMetadata({
   path: "/join",
 });
 
+/** The three steps of joining, shown beside the form. Step 2 carries the Discord button. */
 const steps = [
-  { title: "Sign up", text: "Fill in the short form so we can add you to the member list and send you event updates." },
+  { title: "Sign up", text: "Fill in the form on this page so we can add you to the member list and send you event updates." },
   { title: "Join the Discord", text: "Announcements, problem discussion, and a place to ask for help between sessions." },
   { title: "Come to a practice", text: "Bring a laptop and show up. We'll help you set up and solve your first problem." },
 ];
@@ -31,7 +32,7 @@ export default async function JoinPage() {
       />
 
       <Container className="py-14">
-        <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+        <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:gap-12">
           <section aria-labelledby="signup" className="rounded-lg bg-surface p-6 sm:p-10">
             <h2 id="signup" className="condensed text-3xl font-bold">
               Become a member
@@ -51,31 +52,57 @@ export default async function JoinPage() {
             <SignupForm clubEmail={site.email} />
           </section>
 
-          <section aria-labelledby="discord" className="flex flex-col items-start self-start border-t border-border pt-8 lg:border-t-0 lg:border-l lg:pt-2 lg:pl-10">
-            <h2 id="discord" className="condensed text-3xl font-bold">
-              Join the Discord
+          {/* Beside the form (and following it while you scroll): the three steps, with the Discord button in step 2 */}
+          <aside aria-labelledby="how" className="lg:sticky lg:top-24">
+            <h2 id="how" className="condensed text-3xl font-bold">
+              How joining works
             </h2>
-            <p className="mt-2 text-muted">Where we post events, share problems, and help each other debug.</p>
-            <ExternalButton href={site.discordUrl} variant="secondary" size="lg" className="mt-6 w-full">
-              <DiscordIcon /> Join the Discord
-            </ExternalButton>
-          </section>
+            <ol className="mt-6">
+              {steps.map((s, i) => (
+                <li key={s.title} className="relative grid grid-cols-[2.5rem_1fr] gap-x-4 pb-9 last:pb-0">
+                  {/* line linking the steps */}
+                  {i < steps.length - 1 && <span aria-hidden="true" className="absolute top-12 bottom-2 left-5 w-px bg-border" />}
+                  <span
+                    aria-hidden="true"
+                    className={`headline flex size-10 items-center justify-center rounded-full border text-2xl ${
+                      i === 0 ? "border-accent bg-accent-soft text-accent" : "border-border text-muted"
+                    }`}
+                  >
+                    {i + 1}
+                  </span>
+                  <div className="pt-1.5">
+                    <h3 className="text-lg font-semibold">
+                      <span className="sr-only">Step {i + 1}: </span>
+                      {s.title}
+                    </h3>
+                    <p className="mt-1 leading-relaxed text-muted">{s.text}</p>
+                    {i === 1 && (
+                      <ExternalButton href={site.discordUrl} size="md" className="mt-4">
+                        <DiscordIcon /> Join the Discord
+                      </ExternalButton>
+                    )}
+                    {i === 2 && (
+                      <Link href="/events" className="mt-3 inline-flex text-sm font-medium text-accent underline underline-offset-4 hover:decoration-2">
+                        See upcoming events
+                      </Link>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-10 border-t border-border pt-5 text-sm text-muted">
+              Questions before you sign up? Email{" "}
+              {isPlaceholder(site.email) ? (
+                <span className="text-fg">{site.email}</span>
+              ) : (
+                <a href={`mailto:${site.email}`} className="text-accent underline underline-offset-4">
+                  {site.email}
+                </a>
+              )}{" "}
+              or ask on Discord.
+            </p>
+          </aside>
         </div>
-
-        <section aria-labelledby="how" className="mt-20">
-          <SectionHeading id="how">How it works</SectionHeading>
-          <ol className="grid border-t border-border md:grid-cols-3">
-            {steps.map((s, i) => (
-              <li key={s.title} className="border-b border-border py-8 md:border-b-0 md:pr-10 md:[&:not(:first-child)]:border-l md:[&:not(:first-child)]:pl-10">
-                <span aria-hidden="true" className="headline text-6xl text-accent">
-                  {i + 1}
-                </span>
-                <h3 className="mt-3 text-xl font-semibold">{s.title}</h3>
-                <p className="mt-1 leading-relaxed text-muted">{s.text}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
 
         <section aria-labelledby="faq" className="mt-20">
           <SectionHeading id="faq">FAQ</SectionHeading>

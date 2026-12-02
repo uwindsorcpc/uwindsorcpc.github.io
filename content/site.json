@@ -6,12 +6,12 @@
   "url": "https://uwindsorcpc.github.io",
   "description": "The University of Windsor's competitive programming club. Get better at problem solving, prepare for technical interviews, compete in contests, and train for the ICPC East Central NA Regional.",
   "email": "uwindsorcpc@gmail.com",
-  "discordUrl": "[DISCORD_URL]",
+  "discordUrl": "https://discord.gg/x5wkSCRpSc",
   "socials": [
     {
       "label": "Discord",
       "icon": "discord",
-      "url": "[DISCORD_URL]"
+      "url": "https://discord.gg/x5wkSCRpSc"
     },
     {
       "label": "Instagram",
