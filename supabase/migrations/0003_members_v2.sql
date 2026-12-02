@@ -247,6 +247,10 @@ begin
   if p_consent is distinct from true then
     raise exception 'Consent is required to sign up.' using errcode = '22023';
   end if;
+  -- Members must be UWindsor students (needed for ratification).
+  if lower(btrim(p_email)) !~ '^[^@\s]+@uwindsor\.ca$' then
+    raise exception 'Please use your UWindsor email (ending in @uwindsor.ca).' using errcode = '22023';
+  end if;
   if major is null then
     raise exception 'Please say whether you are a CS major.' using errcode = '22023';
   end if;

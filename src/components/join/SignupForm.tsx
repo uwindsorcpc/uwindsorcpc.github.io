@@ -225,8 +225,14 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
               autoComplete="email"
               spellCheck={false}
               placeholder="you@uwindsor.ca"
+              pattern="[^@\s]+@[Uu][Ww][Ii][Nn][Dd][Ss][Oo][Rr]\.[Cc][Aa]"
+              title="Use your UWindsor email, ending in @uwindsor.ca"
+              aria-describedby="email-help"
               className={input}
             />
+            <p id="email-help" className="mt-1 text-xs text-muted">
+              Use your UWindsor email (@uwindsor.ca).
+            </p>
           </div>
         </div>
 
