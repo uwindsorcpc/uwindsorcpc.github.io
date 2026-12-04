@@ -93,7 +93,7 @@ alter table public.members add column if not exists dietary_needs text
   check (char_length(dietary_needs) <= 200);   -- blank (null) for everyone who already signed up
 ```
 
-Use `if not exists` so the line is safe to run twice, and either allow blanks (no `not null`) or give a `default`, so existing rows stay valid. Then add the field to `submit_signup()` in `0003_members_v2.sql` (drop the old version first, since its parameter list changes), to the Join form (`src/components/join/SignupForm.tsx`) and to Admin → Members (`src/components/admin/resources.tsx`). Never use `drop table` or `drop column` on members unless you mean to delete that data.
+Use `if not exists` so the line is safe to run twice, and either allow blanks (no `not null`) or give a `default`, so existing rows stay valid. Then add the field to `submit_signup()` in `0003_members_v2.sql` (drop the old version first, since its parameter list changes), to the Join form (`src/components/join/SignupForm.tsx`) and to Admin → Members (`src/components/admin/resources.tsx`). Never use `drop table` or `drop column` on members unless you mean to delete that data. (Example: the old "main programming language" question was replaced by "Where do you practice most?". Its `main_language` column was left in place so older answers stay.)
 
 ### Adding another admin
 1. In Supabase: **Authentication → Users → Add user → Create new user**. Enter their email and a temporary password, and tick **Auto Confirm User**. Share the password with them privately; they should change it later.

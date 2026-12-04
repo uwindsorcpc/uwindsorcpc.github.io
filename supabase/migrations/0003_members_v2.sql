@@ -20,8 +20,15 @@ alter table public.members add column if not exists course_progress text
   check (course_progress in ('1400_ip', '1400_done', '1410_ip', '1410_done', '2540_ip', '2540_done'));
 alter table public.members add column if not exists cs_experience text
   check (char_length(cs_experience) <= 1000);
+-- No longer asked on the Join form (replaced by practice_platform below);
+-- kept so answers from earlier sign-ups aren't lost.
 alter table public.members add column if not exists main_language text
   check (main_language in ('cpp', 'python', 'java', 'other'));
+-- Where they practise most. 'other' comes with a short name in practice_platform_other.
+alter table public.members add column if not exists practice_platform text
+  check (practice_platform in ('codeforces', 'leetcode', 'kattis', 'neetcode', 'hackerrank', 'atcoder', 'other', 'not_yet'));
+alter table public.members add column if not exists practice_platform_other text
+  check (char_length(practice_platform_other) <= 60);
 alter table public.members add column if not exists goals text[] not null default '{}'
   check (goals <@ array['interviews', 'problem_solving', 'contests', 'community', 'fun']);
 alter table public.members add column if not exists contest_interest text
@@ -212,6 +219,7 @@ grant execute on function public.scan_member_status() to authenticated;
 -- 5. Sign-up function with the new fields (replaces the old one)
 -- -----------------------------------------------------------------------------
 drop function if exists public.submit_signup(text, text, text, text, text, text, boolean);
+drop function if exists public.submit_signup(text, text, text, text, text, text, text, text, text, text[], text, text, text, text, text, text, text, boolean);
 
 create or replace function public.submit_signup(
   p_full_name         text,
@@ -222,7 +230,8 @@ create or replace function public.submit_signup(
   p_course_progress   text,
   p_cs_experience     text,
   p_experience        text,
-  p_main_language     text,
+  p_practice_platform text,
+  p_practice_other    text,
   p_goals             text[],
   p_contest_interest  text,
   p_codeforces_handle text,
@@ -243,6 +252,8 @@ declare
   course text := nullif(p_course_progress, '');
   cs_exp text := nullif(btrim(p_cs_experience), '');
   goals  text[] := coalesce((select array_agg(distinct g) from unnest(p_goals) g where g <> ''), '{}');
+  platform text := nullif(p_practice_platform, '');
+  platform_other text := nullif(btrim(p_practice_other), '');
 begin
   if p_consent is distinct from true then
     raise exception 'Consent is required to sign up.' using errcode = '22023';
@@ -267,6 +278,12 @@ begin
   if cardinality(goals) = 0 then
     raise exception 'Please pick at least one goal.' using errcode = '22023';
   end if;
+  if platform = 'other' and platform_other is null then
+    raise exception 'Please name the site or app you practice on most.' using errcode = '22023';
+  end if;
+  if char_length(platform_other) > 60 then
+    raise exception 'Please keep the site or app name under 60 characters.' using errcode = '22023';
+  end if;
   if nullif(p_contest_interest, '') is null then
     raise exception 'Please say whether you are interested in programming contests.' using errcode = '22023';
   end if;
@@ -280,7 +297,7 @@ begin
   -- whether someone is already a member.
   insert into public.members (
     full_name, email, major, program, year_of_study, course_progress, cs_experience, experience,
-    main_language, goals, contest_interest, codeforces_handle, kattis_handle, leetcode_handle,
+    practice_platform, practice_platform_other, goals, contest_interest, codeforces_handle, kattis_handle, leetcode_handle,
     discord_username, heard_from, about, consented_at
   )
   values (
@@ -292,7 +309,8 @@ begin
     case when major = 'cs' and p_year_of_study is distinct from 'grad' then course end,
     case when major = 'non_cs' then cs_exp end,
     coalesce(nullif(p_experience, ''), 'none'),
-    nullif(p_main_language, ''),
+    platform,
+    case when platform = 'other' then platform_other end,
     goals,
     p_contest_interest,
     nullif(btrim(p_codeforces_handle), ''),
@@ -306,8 +324,8 @@ begin
   on conflict ((lower(email))) do nothing;
 end;
 $$;
-revoke all on function public.submit_signup(text, text, text, text, text, text, text, text, text, text[], text, text, text, text, text, text, text, boolean) from public;
-grant execute on function public.submit_signup(text, text, text, text, text, text, text, text, text, text[], text, text, text, text, text, text, text, boolean) to anon, authenticated;
+revoke all on function public.submit_signup(text, text, text, text, text, text, text, text, text, text, text[], text, text, text, text, text, text, text, boolean) from public;
+grant execute on function public.submit_signup(text, text, text, text, text, text, text, text, text, text, text[], text, text, text, text, text, text, text, boolean) to anon, authenticated;
 
 -- -----------------------------------------------------------------------------
 -- 6. FAQ answer that matches the new "Who it's for" section

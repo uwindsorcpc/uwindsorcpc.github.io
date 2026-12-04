@@ -35,11 +35,16 @@ const EXPERIENCE = [
   ["advanced", "Advanced: competed before"],
 ] as const;
 
-const LANGUAGES = [
-  ["cpp", "C++"],
-  ["python", "Python"],
-  ["java", "Java"],
-  ["other", "Other"],
+/** Where people practice most. "Other" opens a text box for the name. */
+const PLATFORMS = [
+  ["codeforces", "Codeforces"],
+  ["leetcode", "LeetCode"],
+  ["kattis", "Kattis"],
+  ["neetcode", "NeetCode"],
+  ["hackerrank", "HackerRank"],
+  ["atcoder", "AtCoder"],
+  ["other", "Other (I'll name it)"],
+  ["not_yet", "I haven't started yet"],
 ] as const;
 
 const GOALS = [
@@ -106,6 +111,7 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
   const [major, setMajor] = useState<"" | "cs" | "non_cs">("");
   const [year, setYear] = useState("");
   const [course, setCourse] = useState("");
+  const [platform, setPlatform] = useState("");
   const [goals, setGoals] = useState<string[]>([]);
   const [goalError, setGoalError] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -158,7 +164,8 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
       p_course_progress: major === "cs" && !isGrad ? course : "",
       p_cs_experience: major === "non_cs" ? get("cs_experience") : "",
       p_experience: get("experience"),
-      p_main_language: get("main_language"),
+      p_practice_platform: platform,
+      p_practice_other: platform === "other" ? get("practice_other") : "",
       p_goals: goals,
       p_contest_interest: get("contest_interest"),
       p_codeforces_handle: get("codeforces_handle"),
@@ -356,12 +363,17 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
             </select>
           </div>
           <div>
-            <label htmlFor="main_language" className={label}>
-              Main programming language <Opt />
+            <label htmlFor="practice_platform" className={label}>
+              Where do you practice most? <Opt />
             </label>
-            <select id="main_language" name="main_language" defaultValue="" className={select}>
+            <select
+              id="practice_platform"
+              value={platform}
+              onChange={(e) => setPlatform(e.target.value)}
+              className={select}
+            >
               <option value="">Choose one</option>
-              {LANGUAGES.map(([v, l]) => (
+              {PLATFORMS.map(([v, l]) => (
                 <option key={v} value={v}>
                   {l}
                 </option>
@@ -369,6 +381,23 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
             </select>
           </div>
         </div>
+        {platform === "other" && (
+          <div>
+            <label htmlFor="practice_other" className={label}>
+              Which site or app? <Req />
+            </label>
+            <input
+              id="practice_other"
+              name="practice_other"
+              required
+              autoFocus
+              maxLength={60}
+              autoComplete="off"
+              placeholder="e.g. CSES, USACO Guide"
+              className={input}
+            />
+          </div>
+        )}
       </Group>
 
       <Group title="What you're here for">
