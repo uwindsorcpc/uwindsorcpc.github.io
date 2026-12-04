@@ -61,10 +61,29 @@
       ]
     },
     {
-      "title": "Train as a team for ICPC",
-      "duration": "Before the regional",
-      "text": "ICPC is three people sharing one computer. Practice splitting problems, pair-debugging, and building a team reference document (notebook). The regional is judged with PC², so get used to submitting through it in practice rounds.",
+      "title": "Interview path: learn the common patterns",
+      "duration": "If you're aiming for interviews",
+      "text": "Work through a pattern list such as NeetCode 150: two pointers, sliding window, trees, graphs, dynamic programming. Say your approach out loud as you solve, and practice with a friend playing the interviewer.",
       "links": [
+        {
+          "label": "NeetCode 150",
+          "url": "https://neetcode.io/practice"
+        },
+        {
+          "label": "Our LeetCode list",
+          "url": "/resources/leetcode"
+        }
+      ]
+    },
+    {
+      "title": "ICPC path: qualify, then train as a team",
+      "duration": "If you're aiming for ICPC",
+      "text": "To represent UWindsor at the ICPC regional, do well in the local contest run by the School of Computer Science. Then train as three people sharing one computer: split the problems, debug in pairs, and build a team reference document (notebook).",
+      "links": [
+        {
+          "label": "How ICPC works at UWindsor",
+          "url": "/about#icpc-and-the-east-central-na-regional"
+        },
         {
           "label": "ICPC",
           "url": "https://icpc.global/"
@@ -102,7 +121,13 @@
       "name": "Competitive Programmer's Handbook",
       "author": "Antti Laaksonen (CSES)",
       "url": "https://cses.fi/book/book.pdf",
-      "text": "Free PDF. A clear, compact tour of almost everything you need for ICPC regionals. Start here."
+      "text": "Free PDF. A clear, compact tour of almost everything you need for programming contests, and a solid base for interviews too. Start here."
+    },
+    {
+      "name": "Tech Interview Handbook",
+      "author": "Yangshun Tay",
+      "url": "https://www.techinterviewhandbook.org/",
+      "text": "Free guide to coding interviews: what to study, a week-by-week plan, and how to talk through your solution."
     },
     {
       "name": "USACO Guide",

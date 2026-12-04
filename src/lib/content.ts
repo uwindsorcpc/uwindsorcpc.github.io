@@ -31,6 +31,8 @@ export const site = siteJson as {
     headline: string;
     pitch: string;
     highlights: { title: string; text: string }[];
+    /** The three reasons to join, shown near the bottom of the homepage. `featured` gets the accent rule. */
+    paths: { title: string; text: string; link: { label: string; href: string }; featured?: boolean }[];
   };
 };
 

@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { NextEvent } from "@/components/events/NextEvent";
 import { JudgeDemo } from "@/components/home/JudgeDemo";
 import { ButtonLink, Container, ExternalButton, SectionHeading } from "@/components/ui";
@@ -100,19 +102,30 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* ICPC: full-width band */}
-      <section aria-labelledby="road-to-icpc" className="bg-surface py-20 sm:py-28">
-        <Container className="grid gap-10 lg:grid-cols-[1.6fr_1fr] lg:items-end">
-          <div>
-            <h2 id="road-to-icpc" className="headline scroll-mt-24 text-5xl text-balance sm:text-7xl">
-              The ICPC East Central regional happens here, at UWindsor.
-            </h2>
-            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-muted">
-              Teams of three, one computer, five hours, a dozen problems. We train UWindsor students from their first
-              problem all the way to the regional, and we want to send more teams every year.
-            </p>
-          </div>
-          <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
+      {/* Why join: three payoffs side by side, ICPC marked with the accent */}
+      <section aria-labelledby="why-join" className="bg-surface py-20 sm:py-28">
+        <Container>
+          <h2 id="why-join" className="headline scroll-mt-24 max-w-4xl text-5xl text-balance sm:text-7xl">
+            One skill. Three ways it pays off.
+          </h2>
+          <ul className="mt-14 grid gap-x-10 gap-y-12 lg:grid-cols-3">
+            {site.home.paths.map((p) => (
+              <li
+                key={p.title}
+                className={`flex flex-col border-t pt-6 ${p.featured ? "border-t-2 border-accent" : "border-border"}`}
+              >
+                <h3 className="condensed text-3xl font-bold text-balance">{p.title}</h3>
+                <p className="mt-3 flex-1 leading-relaxed text-pretty text-muted">{p.text}</p>
+                <Link
+                  href={p.link.href}
+                  className="mt-5 inline-flex w-fit text-sm font-semibold text-accent underline-offset-4 hover:underline"
+                >
+                  {p.link.label} →
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-14 flex flex-col gap-3 sm:flex-row">
             <ButtonLink href="/join" size="lg">
               Join the club
             </ButtonLink>

@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   title: { template: `%s | ${site.name}`, default: `${site.name}: ${site.fullName}` },
   description: site.description,
   applicationName: site.name,
-  keywords: ["competitive programming", "ICPC", "University of Windsor", "UWindsor", "ECNA", "algorithms", "Kattis", "student club"],
+  keywords: ["competitive programming", "technical interview prep", "coding interviews", "LeetCode", "problem solving", "ICPC", "University of Windsor", "UWindsor", "ECNA", "algorithms", "Kattis", "student club"],
   openGraph: { type: "website", siteName: site.name, locale: "en_CA" },
   twitter: { card: "summary_large_image" },
   // Both listed here: setting `icons` replaces Next.js's automatic favicon link.

@@ -4,7 +4,7 @@
   "name": "UWindsor CPC",
   "fullName": "UWindsor Competitive Programming Club",
   "url": "https://uwindsorcpc.github.io",
-  "description": "The University of Windsor's competitive programming club. Get better at problem solving, prepare for technical interviews, compete in contests, and train for the ICPC East Central NA Regional.",
+  "description": "The University of Windsor's competitive programming club. Get better at problem solving, prepare for technical interviews for co-op and jobs, and compete in programming contests like ICPC.",
   "email": "uwindsorcpc@gmail.com",
   "discordUrl": "https://discord.gg/x5wkSCRpSc",
   "socials": [
@@ -31,7 +31,7 @@
   ],
   "home": {
     "headline": "Problem solving. Interview prep. Contests.",
-    "pitch": "UWindsor CPC is a student club for getting better at solving problems with code. Our weekly practice, workshops and contests build the skills behind technical interviews for co-op, internships and full-time jobs, and we train UWindsor teams for the ICPC East Central North America Regional, which UWindsor hosts.",
+    "pitch": "UWindsor CPC is a student club for getting better at solving problems with code. Weekly practice, workshops and contests build the skills behind technical interviews for co-op, internships and full-time jobs, and get you ready for programming contests like ICPC.",
     "highlights": [
       {
         "title": "Weekly practice",
@@ -46,8 +46,35 @@
         "text": "A timed contest on Kattis every month, solo or in teams, with a live scoreboard. Every past contest stays open, so you can practice the problems you missed."
       },
       {
-        "title": "ICPC teams",
-        "text": "We form teams of three and train them for the ICPC East Central NA Regional, which is hosted right here at UWindsor."
+        "title": "Community",
+        "text": "Practice nights, contest debriefs and a Discord where you can ask for help between sessions. It's easier to keep going when you're learning with friends."
+      }
+    ],
+    "paths": [
+      {
+        "title": "Interview prep",
+        "text": "Technical interviews for co-op, internships and new-grad jobs are mostly algorithm problems. Learn the patterns that come up most, and practice explaining your solution out loud.",
+        "link": {
+          "label": "LeetCode guide",
+          "href": "/resources/leetcode"
+        }
+      },
+      {
+        "title": "Problem solving",
+        "text": "Break a hard problem into pieces, catch the edge cases, and write correct code quickly. It pays off in every course, project and job.",
+        "link": {
+          "label": "Beginner roadmap",
+          "href": "/resources"
+        }
+      },
+      {
+        "title": "ICPC",
+        "text": "UWindsor is the Windsor site of the ICPC East Central North America Regional, and the only site in Ontario. The whole region competes the same day on one scoreboard. Do well in the School of Computer Science's local contest and you represent UWindsor.",
+        "link": {
+          "label": "How ICPC works",
+          "href": "/about#icpc-and-the-east-central-na-regional"
+        },
+        "featured": true
       }
     ]
   }

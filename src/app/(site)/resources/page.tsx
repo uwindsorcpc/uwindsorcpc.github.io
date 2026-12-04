@@ -10,7 +10,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata = pageMetadata({
   title: "Resources",
   description:
-    "A beginner roadmap for competitive programming, the best practice sites (Kattis, Codeforces, LeetCode, CSES), free books, and C++, Java and Python starter templates.",
+    "A beginner roadmap for competitive programming and coding interviews, the best practice sites (Kattis, Codeforces, LeetCode, CSES), free books, and C++, Java and Python starter templates.",
   path: "/resources",
 });
 
@@ -37,7 +37,7 @@ export default async function ResourcesPage() {
     <>
       <PageHeader
         title="Resources"
-        intro="Everything you need to go from your first problem to the ICPC regional. Everything here is free."
+        intro="Everything you need to go from your first problem to interview-ready, or all the way to the ICPC regional. Everything here is free."
       />
 
       <Container className="py-16">
@@ -111,7 +111,7 @@ export default async function ResourcesPage() {
 
         <section aria-labelledby="books" className="mb-20">
           <SectionHeading id="books">Books and guides</SectionHeading>
-          <ul className="grid gap-10 md:grid-cols-3">
+          <ul className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
             {resources.books.map((b) => (
               <li key={b.name} className="border-t-2 border-border pt-5">
                 <h3 className="text-lg font-semibold">

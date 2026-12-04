@@ -140,6 +140,7 @@ Hiding the `/admin` URL is not the protection; the repo is public. The protectio
 | `supabase/migrations/0001_schema.sql` | Tables, security rules, sign-up function, photo storage. Safe to re-run.    |
 | `supabase/migrations/0002_attendance.sql` | Check-in, attendance, RSVPs. Safe to re-run.                           |
 | `supabase/migrations/0003_members_v2.sql` | Join form fields, sign-up function, attendance stats, Scan. Safe to re-run. |
+| `supabase/migrations/0004_faq_balance.sql` | FAQ answers updated for interview prep and the ICPC local contest. Only changes answers still in their original wording. Not needed on a fresh project (seed.sql already has them). |
 | `supabase/seed.sql`                   | The sample content. Run once on a fresh database (running it twice duplicates rows). |
 
 **The live database holds real member data.** Every SQL change for it must only add (new columns, new or replaced functions). Never run `seed.sql` on it again: that's sample content for a fresh project and would add duplicate events, problems and FAQs. Never use `drop table`, `drop column`, `delete` or `truncate` on members, attendance or RSVPs.
