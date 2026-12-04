@@ -3,7 +3,8 @@
 --
 -- Run in Supabase → SQL Editor AFTER 0001_schema.sql and 0002_attendance.sql.
 -- Safe to re-run. It only ADDS columns and functions: no member data is
--- deleted. Members who signed up before this have the new fields blank.
+-- deleted or overwritten (only the calculated attendance counts are
+-- refreshed). Members who signed up before this have the new fields blank.
 --
 -- Adding another field later follows the same pattern:
 --   alter table public.members add column if not exists <name> <type> <check>;
@@ -327,9 +328,6 @@ $$;
 revoke all on function public.submit_signup(text, text, text, text, text, text, text, text, text, text, text[], text, text, text, text, text, text, text, boolean) from public;
 grant execute on function public.submit_signup(text, text, text, text, text, text, text, text, text, text, text[], text, text, text, text, text, text, text, boolean) to anon, authenticated;
 
--- -----------------------------------------------------------------------------
--- 6. FAQ answer that matches the new "Who it's for" section
--- -----------------------------------------------------------------------------
-update public.faqs
-   set answer = 'Some, yes. We teach competitive programming, not programming basics. At the least, you should have completed COMP-1400. Being in COMP-1410 is better, and having completed COMP-2540 is ideal. These are recommendations, not requirements: if you''re not in CS, comfort with variables, loops, conditionals, functions and arrays in any language is enough. See "Who it''s for" on the About page.'
- where question = 'Do I need programming experience?';
+-- (The FAQ answer "Do I need programming experience?" was updated once when this
+-- file first ran. It's no longer here, so re-running never overwrites edits made
+-- in Admin → FAQs.)

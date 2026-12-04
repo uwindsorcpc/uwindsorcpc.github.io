@@ -142,6 +142,8 @@ Hiding the `/admin` URL is not the protection; the repo is public. The protectio
 | `supabase/migrations/0003_members_v2.sql` | Join form fields, sign-up function, attendance stats, Scan. Safe to re-run. |
 | `supabase/seed.sql`                   | The sample content. Run once on a fresh database (running it twice duplicates rows). |
 
+**The live database holds real member data.** Every SQL change for it must only add (new columns, new or replaced functions). Never run `seed.sql` on it again: that's sample content for a fresh project and would add duplicate events, problems and FAQs. Never use `drop table`, `drop column`, `delete` or `truncate` on members, attendance or RSVPs.
+
 To set up a fresh Supabase project: create it in **Canada (Central)**, turn off public sign-ups (**Authentication → Sign In / Providers**), run `0001_schema.sql`, then `seed.sql`, then `0002_attendance.sql`, then `0003_members_v2.sql` in the SQL Editor, then add an admin as above. Put the new Project URL and publishable key in `src/lib/supabase/config.ts`.
 
 **Free-plan notes:** Supabase pauses free projects after a week without activity. The daily rebuild (below) reads the database, which keeps it awake. The free plan has no automatic backups, so export important data (for example **Members → Export CSV**) now and then and store it somewhere private, never in this repo.
