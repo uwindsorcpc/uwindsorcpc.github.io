@@ -151,7 +151,6 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
     const { error } = await publicDb.rpc("submit_signup", {
       p_full_name: get("full_name"),
       p_email: get("email"),
-      p_student_id: "",
       p_major: major,
       p_program: major === "non_cs" ? get("program") : "",
       p_year_of_study: year,

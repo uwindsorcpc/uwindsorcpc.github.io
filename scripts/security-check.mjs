@@ -54,7 +54,6 @@ await check("sign-up function rejects missing consent", async () => {
   const res = await db.rpc("submit_signup", {
     p_full_name: "Security check",
     p_email: "security-check@example.invalid",
-    p_student_id: "",
     p_major: "cs",
     p_program: "",
     p_year_of_study: "",
