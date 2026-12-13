@@ -25,6 +25,8 @@ create table if not exists public.practice_submissions (
 );
 create index if not exists practice_submissions_problem_created on public.practice_submissions (problem, created_at desc);
 create index if not exists practice_submissions_uwin on public.practice_submissions (uwin_id);
+-- Makes the flood-guard counts (last minute / last day) cheap.
+create index if not exists practice_submissions_created on public.practice_submissions (created_at);
 
 alter table public.practice_submissions enable row level security;
 
@@ -69,8 +71,16 @@ begin
     raise exception 'Please enter your UWin ID: the part of your UWindsor email before @uwindsor.ca.' using errcode = '22023';
   end if;
 
-  -- Flood guards against scripted spam.
-  if (select count(*) from public.practice_submissions where created_at > now() - interval '1 minute') >= 60 then
+  -- Flood guards against scripted spam, so the log can't fill the database:
+  -- code up to 10,000 characters, 30 submissions a minute overall, 10 a minute
+  -- per UWin ID, and 1,500 a day (at most ~15 MB a day even under attack).
+  if char_length(p_code) > 10000 then
+    raise exception 'Your code is too long (10,000 characters at most).' using errcode = '22023';
+  end if;
+  if (select count(*) from public.practice_submissions where created_at > now() - interval '1 day') >= 1500 then
+    raise exception 'Practice submissions are paused for today. Please try again tomorrow.' using errcode = '53400';
+  end if;
+  if (select count(*) from public.practice_submissions where created_at > now() - interval '1 minute') >= 30 then
     raise exception 'Lots of people are submitting right now. Please try again in a minute.' using errcode = '53400';
   end if;
   if (select count(*) from public.practice_submissions

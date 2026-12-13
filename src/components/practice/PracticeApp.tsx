@@ -10,7 +10,7 @@ import CodeEditor from "./CodeEditor";
 import { publicDb } from "@/lib/supabase/clients";
 
 
-const MAX_CODE = 20_000;
+const MAX_CODE = 10_000;
 const DRAFT_KEY = (l: Lang) => `cpc-practice-${PROBLEM.slug}-${l}`;
 const ID_KEY = "cpc-practice-uwin-id";
 
@@ -102,7 +102,7 @@ export default function PracticeApp() {
     e.preventDefault();
     const id = uwinId.trim().toLowerCase().replace(/@uwindsor\.ca$/, "");
     if (!code.trim()) return setState({ kind: "error", message: "Write some code first." });
-    if (code.length > MAX_CODE) return setState({ kind: "error", message: "Your code is too long (20,000 characters at most)." });
+    if (code.length > MAX_CODE) return setState({ kind: "error", message: "Your code is too long (10,000 characters at most)." });
     writeLocal(ID_KEY, id);
 
     setState({ kind: "running", step: 1 });

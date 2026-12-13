@@ -44,6 +44,8 @@ alter table public.members add column if not exists heard_from text
   check (heard_from in ('discord', 'instagram', 'friend', 'poster', 'class', 'event', 'other'));
 alter table public.members add column if not exists about text
   check (char_length(about) <= 1000);
+-- Makes the sign-up flood-guard counts cheap.
+create index if not exists members_created on public.members (created_at);
 
 -- Attendance stats, kept up to date automatically (see section 3).
 alter table public.members add column if not exists events_attended integer not null default 0;
@@ -307,9 +309,13 @@ begin
     raise exception 'Please keep the site or app name under 60 characters.' using errcode = '22023';
   end if;
 
-  -- Simple flood guard against scripted spam.
+  -- Flood guards against scripted spam: at most 20 sign-ups a minute and 500 a
+  -- day, so a script can't fill the database with fake @uwindsor.ca addresses.
   if (select count(*) from public.members where created_at > now() - interval '1 minute') >= 20 then
     raise exception 'Too many sign-ups right now. Please try again in a minute.' using errcode = '53400';
+  end if;
+  if (select count(*) from public.members where created_at > now() - interval '1 day') >= 500 then
+    raise exception 'Sign-ups are paused for today. Please try again tomorrow or ask us on Discord.' using errcode = '53400';
   end if;
 
   -- Duplicate emails are silently ignored, so the form never reveals
