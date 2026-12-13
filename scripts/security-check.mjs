@@ -85,6 +85,13 @@ await check("practice submit rejects a bad UWin ID", async () => {
   });
   return res.error?.code === "22023";
 });
+await check("leaderboard never shows full UWin IDs or emails", async () => {
+  const { data, error } = await db.rpc("practice_leaderboard", { p_problem: "pair-sum", p_language: null });
+  return !error && data.every((r) => r.uwin_hint.includes("***") && !JSON.stringify(r).includes("@") && !("code" in r));
+});
+await check("can't read a solution without solving it", async () =>
+  refused(await db.rpc("practice_solution", { p_submission: NO_ID, p_uwin_id: "security-check-nobody" })),
+);
 await check("public can't run the member status Scan", async () => refused(await db.rpc("scan_member_status")));
 await check("cannot upload to team-photos", async () =>
   refused(await db.storage.from("team-photos").upload(`security-check-${Date.now()}.txt`, new Blob(["x"]), { contentType: "image/png" })),

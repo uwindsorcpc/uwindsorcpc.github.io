@@ -18,6 +18,9 @@ export const PROBLEM = {
   limits: { n: 200_000, value: 1_000_000_000 },
 } as const;
 
+/** Saved in the browser after an Accepted: the UWin ID that solved it (unlocks others' code). */
+export const SOLVED_KEY = `cpc-practice-solved-${PROBLEM.slug}`;
+
 /** Small, fast pseudo-random generator (mulberry32). Same seed, same tests. */
 function rng(seed: number) {
   return () => {

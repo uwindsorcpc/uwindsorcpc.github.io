@@ -1,4 +1,5 @@
 import { PracticeLoader } from "@/components/practice/PracticeLoader";
+import { PracticeTabs } from "@/components/practice/PracticeTabs";
 import { pageMetadata } from "@/lib/metadata";
 import { PROBLEM, SAMPLES } from "@/lib/practice/problem";
 
@@ -30,7 +31,15 @@ function Statement() {
       <h1 className="headline mt-2 text-5xl sm:text-6xl">{PROBLEM.title}</h1>
       <p className="mt-3 font-mono text-xs text-muted">Time limit: 1 s for C and C++, 2 s for Java, 3 s for Python</p>
 
-      <div className="mt-8 flex flex-col gap-4 leading-relaxed text-muted [&_strong]:font-semibold [&_strong]:text-fg">
+      <PracticeTabs problem={<ProblemText />} />
+    </article>
+  );
+}
+
+function ProblemText() {
+  return (
+    <>
+      <div className="flex flex-col gap-4 leading-relaxed text-muted [&_strong]:font-semibold [&_strong]:text-fg">
         <p>
           You&apos;re given a list of <strong>n</strong> integers and a target number <strong>k</strong>. Is there a pair of
           numbers at two <strong>different positions</strong> in the list that adds up to exactly k?
@@ -66,7 +75,7 @@ function Statement() {
         Submissions are checked on 8 tests. The last two have 200,000 numbers each, so checking every pair runs out of
         time.
       </p>
-    </article>
+    </>
   );
 }
 
