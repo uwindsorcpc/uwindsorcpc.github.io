@@ -263,12 +263,8 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
               maxLength={12}
               pattern="\s*[0-9]{7,10}\s*"
               title="Your UWindsor student number, digits only"
-              aria-describedby="student_id-help"
               className={input}
             />
-            <p id="student_id-help" className="mt-1 text-xs text-muted">
-              The number on your UWinCARD. We use it to confirm you&apos;re a UWindsor student.
-            </p>
           </div>
         </div>
 
