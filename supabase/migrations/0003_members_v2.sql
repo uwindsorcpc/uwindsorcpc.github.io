@@ -26,9 +26,8 @@ alter table public.members add column if not exists cs_experience text
 alter table public.members add column if not exists main_language text
   check (main_language in ('cpp', 'python', 'java', 'other'));
 -- Where they practise most. 'other' comes with a short name in practice_platform_other.
--- UWindsor student number, needed for the member list in the UWSA ratification
--- package. Admin-only like every other member field. Blank for members who
--- signed up before it was asked.
+-- UWindsor student number. Asked on the Join form for a short time, now
+-- optional and no longer asked; numbers already given are kept. Admin-only.
 alter table public.members add column if not exists student_id text
   check (student_id ~ '^[0-9]{7,10}$');
 alter table public.members add column if not exists practice_platform text
@@ -278,7 +277,9 @@ begin
   if lower(btrim(p_email)) !~ '^[^@\s]+@uwindsor\.ca$' then
     raise exception 'Please use your UWindsor email (ending in @uwindsor.ca).' using errcode = '22023';
   end if;
-  if sid !~ '^[0-9]{7,10}$' then
+  -- Student number is no longer asked on the form (looked up by the execs when
+  -- needed). If one is ever sent, it must still look like a student number.
+  if sid <> '' and sid !~ '^[0-9]{7,10}$' then
     raise exception 'Please enter your UWindsor student number (digits only).' using errcode = '22023';
   end if;
   if major is null then
@@ -316,7 +317,7 @@ begin
   values (
     btrim(p_full_name),
     lower(btrim(p_email)),
-    sid,
+    nullif(sid, ''),
     major,
     case when major = 'non_cs' then nullif(btrim(p_program), '') end,
     nullif(p_year_of_study, ''),

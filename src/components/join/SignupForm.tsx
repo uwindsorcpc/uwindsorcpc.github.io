@@ -151,7 +151,7 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
     const { error } = await publicDb.rpc("submit_signup", {
       p_full_name: get("full_name"),
       p_email: get("email"),
-      p_student_id: get("student_id").replace(/\s/g, ""),
+      p_student_id: "",
       p_major: major,
       p_program: major === "non_cs" ? get("program") : "",
       p_year_of_study: year,
@@ -242,23 +242,32 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
               Use your UWindsor email (@uwindsor.ca).
             </p>
           </div>
-          <div>
-            <label htmlFor="student_id" className={label}>
-              Student number <Req />
-            </label>
-            <input
-              id="student_id"
-              name="student_id"
-              required
-              inputMode="numeric"
-              autoComplete="off"
-              spellCheck={false}
-              maxLength={12}
-              pattern="\s*[0-9]{7,10}\s*"
-              title="Your UWindsor student number, digits only"
-              className={input}
-            />
-          </div>
+          <fieldset>
+            <legend className={label}>
+              Are you a Computer Science major? <Req />
+            </legend>
+            <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
+              {(
+                [
+                  ["cs", "Yes, CS"],
+                  ["non_cs", "No, another program"],
+                ] as const
+              ).map(([v, l]) => (
+                <label key={v} className="flex cursor-pointer items-center gap-2 py-1">
+                  <input
+                    type="radio"
+                    name="major"
+                    value={v}
+                    required
+                    checked={major === v}
+                    onChange={() => setMajor(v)}
+                    className="size-4 accent-[var(--accent)]"
+                  />
+                  {l}
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <div>
             <label htmlFor="year_of_study" className={label}>
               Year <Opt />
@@ -274,32 +283,6 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
           </div>
         </div>
 
-        <fieldset>
-          <legend className={label}>
-            Are you a Computer Science major? <Req />
-          </legend>
-          <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
-            {(
-              [
-                ["cs", "Yes, CS"],
-                ["non_cs", "No, another program"],
-              ] as const
-            ).map(([v, l]) => (
-              <label key={v} className="flex cursor-pointer items-center gap-2 py-1">
-                <input
-                  type="radio"
-                  name="major"
-                  value={v}
-                  required
-                  checked={major === v}
-                  onChange={() => setMajor(v)}
-                  className="size-4 accent-[var(--accent)]"
-                />
-                {l}
-              </label>
-            ))}
-          </div>
-        </fieldset>
 
         {major === "non_cs" && (
           <div className="sm:max-w-[calc(50%-0.625rem)]">
