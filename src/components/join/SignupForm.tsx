@@ -55,12 +55,6 @@ const GOALS = [
   ["fun", "Just for fun"],
 ] as const;
 
-const INTEREST = [
-  ["yes", "Yes"],
-  ["maybe", "Maybe"],
-  ["no", "No"],
-] as const;
-
 const HEARD = [
   ["discord", "Discord"],
   ["instagram", "Instagram"],
@@ -87,7 +81,6 @@ const Req = () => (
   </span>
 );
 const Opt = () => <span className="font-normal text-muted">(optional)</span>;
-const HANDLE = { pattern: "[A-Za-z0-9_.\\-]{2,40}", title: "Letters, numbers, dots, dashes or underscores" };
 
 /**
  * One titled part of the form. A plain <div role="group"> rather than a grid
@@ -168,10 +161,11 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
       p_practice_platform: platform,
       p_practice_other: platform === "other" ? get("practice_other") : "",
       p_goals: goals,
-      p_contest_interest: get("contest_interest"),
-      p_codeforces_handle: get("codeforces_handle"),
-      p_kattis_handle: get("kattis_handle"),
-      p_leetcode_handle: get("leetcode_handle"),
+      // Asked through the "Programming contests" goal now. The database still wants a value.
+      p_contest_interest: goals.includes("contests") ? "yes" : "maybe",
+      p_codeforces_handle: "",
+      p_kattis_handle: "",
+      p_leetcode_handle: "",
       p_discord_username: get("discord_username"),
       p_heard_from: get("heard_from"),
       p_about: get("about"),
@@ -441,104 +435,72 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
           )}
         </fieldset>
 
-        <fieldset>
-          <legend className={label}>
-            Are you interested in programming contests like ICPC? <Req />{" "}
-            <Link
-              href="/about#icpc-and-the-east-central-na-regional"
-              target="_blank"
-              className="font-normal text-accent underline underline-offset-4 hover:decoration-2"
-            >
-              What&apos;s ICPC?<span className="sr-only"> (opens in a new tab)</span>
-            </Link>
-          </legend>
-          <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
-            {INTEREST.map(([v, l]) => (
-              <label key={v} className="flex cursor-pointer items-center gap-2 py-1">
-                <input type="radio" name="contest_interest" value={v} required className="size-4 accent-[var(--accent)]" />
-                {l}
-              </label>
-            ))}
-          </div>
-        </fieldset>
       </Group>
 
-      <Group title="Optional extras">
-        <div className="grid gap-5 sm:grid-cols-3">
-          <div>
-            <label htmlFor="codeforces_handle" className={label}>
-              Codeforces handle
-            </label>
-            <input id="codeforces_handle" name="codeforces_handle" maxLength={24} pattern="[A-Za-z0-9_.\-]{3,24}" title={HANDLE.title} autoComplete="off" spellCheck={false} className={input} />
+      <details className="group border-t border-border pt-6">
+        <summary className="flex w-fit cursor-pointer list-none items-center gap-2 font-semibold text-accent [&::-webkit-details-marker]:hidden">
+          <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90">
+            ›
+          </span>
+          Add more details <span className="font-normal text-muted">(optional)</span>
+        </summary>
+        <div className="mt-5 flex flex-col gap-5">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="discord_username" className={label}>
+                Discord username
+              </label>
+              <input
+                id="discord_username"
+                name="discord_username"
+                maxLength={32}
+                pattern="[A-Za-z0-9_.]{2,32}"
+                title="2–32 letters, numbers, dots or underscores"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="e.g. alex.codes"
+                className={input}
+              />
+            </div>
+            <div>
+              <label htmlFor="heard_from" className={label}>
+                How did you hear about us?
+              </label>
+              <select id="heard_from" name="heard_from" defaultValue="" className={select}>
+                <option value="">Choose one</option>
+                {HEARD.map(([v, l]) => (
+                  <option key={v} value={v}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
           <div>
-            <label htmlFor="kattis_handle" className={label}>
-              Kattis username
+            <label htmlFor="about" className={label}>
+              Anything else you&apos;d like us to know?
             </label>
-            <input id="kattis_handle" name="kattis_handle" maxLength={40} {...HANDLE} autoComplete="off" spellCheck={false} className={input} />
-          </div>
-          <div>
-            <label htmlFor="leetcode_handle" className={label}>
-              LeetCode username
-            </label>
-            <input id="leetcode_handle" name="leetcode_handle" maxLength={40} {...HANDLE} autoComplete="off" spellCheck={false} className={input} />
-          </div>
-        </div>
-        <div className="grid gap-5 sm:grid-cols-2">
-          <div>
-            <label htmlFor="discord_username" className={label}>
-              Discord username
-            </label>
-            <input
-              id="discord_username"
-              name="discord_username"
-              maxLength={32}
-              pattern="[A-Za-z0-9_.]{2,32}"
-              title="2–32 letters, numbers, dots or underscores"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="e.g. alex.codes"
-              className={input}
+            <textarea
+              id="about"
+              name="about"
+              rows={3}
+              maxLength={1000}
+              placeholder="e.g. any CS or competitive programming experience, topics you'd like us to cover…"
+              className={`${input} resize-y`}
             />
           </div>
-          <div>
-            <label htmlFor="heard_from" className={label}>
-              How did you hear about us?
-            </label>
-            <select id="heard_from" name="heard_from" defaultValue="" className={select}>
-              <option value="">Choose one</option>
-              {HEARD.map(([v, l]) => (
-                <option key={v} value={v}>
-                  {l}
-                </option>
-              ))}
-            </select>
-          </div>
         </div>
-        <div>
-          <label htmlFor="about" className={label}>
-            Anything else you&apos;d like us to know?
-          </label>
-          <textarea
-            id="about"
-            name="about"
-            rows={3}
-            maxLength={1000}
-            placeholder="e.g. any CS or competitive programming experience, topics you'd like us to cover…"
-            className={`${input} resize-y`}
-          />
-        </div>
-      </Group>
+      </details>
 
       <label className="flex items-start gap-3 text-sm text-muted">
         <input type="checkbox" name="consent" required className="mt-1 size-4 shrink-0 accent-[var(--accent)]" />
         <span className="min-w-0 break-words">
-          I agree that UWindsor CPC may store these details to contact me about club activities. Only the club&apos;s
-          executives can see them, they&apos;re never sold, and they&apos;re shared only if the UWSA (the student union)
-          needs to verify our membership. Registrations inactive for more than a year are removed.{" "}
+          I agree that UWindsor CPC can store these details to contact me about the club. Only executives can see
+          them, they&apos;re never sold, and they may be shared with the UWSA to verify membership. Inactive
+          registrations are removed after a year.{" "}
           <span className="text-fg">
-            All your data is handled securely. If you ever want it deleted, contact any executive
-            {isPlaceholder(clubEmail) ? "" : ` or email ${clubEmail}`} and they&apos;ll remove it.
+            All your data is handled securely. To have it deleted, contact any executive
+            {isPlaceholder(clubEmail) ? "" : ` or email ${clubEmail}`}.
           </span>
         </span>
       </label>
