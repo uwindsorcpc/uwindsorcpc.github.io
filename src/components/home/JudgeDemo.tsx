@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 /*
@@ -360,17 +361,27 @@ export function JudgeDemo() {
           <svg aria-hidden="true" viewBox="0 0 24 24" className="size-3.5" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>
         )}
       </button>
-      <div aria-hidden="true">
+      {/* Decorative parts are hidden from screen readers (the sr-only text above describes them); the try-it link isn't. */}
+      <div>
         {/* window bar */}
         <div className="flex items-stretch border-b border-border bg-surface">
-          <span className="border-t-2 border-t-button bg-bg px-4 py-2 font-mono text-xs text-fg">solution.cpp</span>
-          <span className="ml-auto self-center px-4 font-mono text-[11px] text-muted">attempt {state.attempt + 1}/4</span>
+          <span aria-hidden="true" className="border-t-2 border-t-button bg-bg px-4 py-2 font-mono text-xs text-fg">solution.cpp</span>
+          {/* A second editor tab that opens the real practice page: the demo's call to action. */}
+          <Link
+            href="/practice"
+            className="group inline-flex items-center gap-1.5 border-x border-border px-4 py-2 font-mono text-xs font-semibold text-accent transition-colors hover:bg-bg hover:text-fg"
+          >
+            <span aria-hidden="true" className="text-sm leading-none">+</span>
+            Try it yourself
+            <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
+          </Link>
+          <span aria-hidden="true" className="ml-auto self-center px-4 font-mono text-[11px] text-muted">attempt {state.attempt + 1}/4</span>
           {/* room for the pause button, which sits outside this aria-hidden block */}
           <span className="w-10 shrink-0" />
         </div>
 
         {/* problem statement */}
-        <div className="border-b border-border px-4 py-3 text-xs leading-relaxed">
+        <div aria-hidden="true" className="border-b border-border px-4 py-3 text-xs leading-relaxed">
           <p className="font-mono font-semibold text-fg">
             <span className="text-accent">Problem A:</span> Range Sums
           </p>
@@ -380,7 +391,7 @@ export function JudgeDemo() {
         </div>
 
         {/* editor */}
-        <pre className="overflow-hidden px-2 py-3 font-mono text-[11px] leading-[1.55] sm:text-[12.5px]" style={{ height: `calc(${MAX_LINES} * 1.55em + 1.5rem)` }}>
+        <pre aria-hidden="true" className="overflow-hidden px-2 py-3 font-mono text-[11px] leading-[1.55] sm:text-[12.5px]" style={{ height: `calc(${MAX_LINES} * 1.55em + 1.5rem)` }}>
           {lines.map((line, i) => (
             <div key={i} className="flex">
               <span className="w-7 shrink-0 select-none pr-3 text-right text-muted/50">{i + 1}</span>
@@ -394,7 +405,7 @@ export function JudgeDemo() {
         </pre>
 
         {/* submit bar + judge */}
-        <div className="flex min-h-[4.75rem] items-center gap-3 border-t border-border bg-surface px-4 py-3">
+        <div aria-hidden="true" className="flex min-h-[4.75rem] items-center gap-3 border-t border-border bg-surface px-4 py-3">
           <span
             className={`shrink-0 rounded-md px-3 py-1.5 font-mono text-xs font-semibold transition-[transform,background-color] motion-reduce:transition-none ${
               phase === "submitting" ? "scale-95 bg-button-hover text-on-accent" : judging ? "bg-button/50 text-on-accent" : "bg-button text-on-accent"

@@ -49,9 +49,9 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       {/* Hero: the headline, and a solution being written and judged */}
       <section className="border-b border-border">
-        <Container className="grid items-center gap-12 pt-14 pb-16 sm:pt-20 sm:pb-24 lg:grid-cols-[1fr_1fr] lg:gap-16">
+        <Container className="grid items-center gap-12 pt-14 pb-16 sm:pt-20 sm:pb-24 lg:grid-cols-[1fr_1fr] lg:gap-16 lg:pt-[clamp(2rem,6vh,5rem)] lg:pb-[clamp(2.5rem,7vh,6rem)]">
           <div>
-            <h1 className="headline text-[min(3.4rem,12vw)] sm:text-[4.75rem] lg:text-[4.25rem] xl:text-[5.25rem]">
+            <h1 className="headline text-[min(3.4rem,12vw)] sm:text-[4.75rem] lg:text-[min(4.25rem,8.5vh)] xl:text-[min(5.25rem,9.5vh)]">
               {site.home.headline.match(/[^.!?]+[.!?]?/g)?.map((line) => (
                 <span key={line} className="block whitespace-nowrap">
                   {line.trim()}
@@ -68,28 +68,7 @@ export default async function HomePage() {
               </ButtonLink>
             </div>
           </div>
-          <div className="flex min-w-0 flex-col gap-4">
-            <JudgeDemo />
-            {/* The demo's call to action: a card the eye lands on right after the judge animation. */}
-            <Link
-              href="/practice"
-              className="group flex items-center justify-between gap-4 rounded-xl border-2 border-accent bg-accent-soft px-4 py-3.5 transition hover:-translate-y-0.5 hover:shadow-lg sm:px-5 sm:py-4"
-            >
-              <span className="flex min-w-0 items-center gap-3">
-                <span aria-hidden="true" className="relative flex size-2.5 shrink-0">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-easy opacity-60 motion-reduce:hidden" />
-                  <span className="relative inline-flex size-2.5 rounded-full bg-easy" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block font-semibold text-fg">Your turn: try a problem yourself</span>
-                  <span className="block text-sm text-muted">Write it in C++, Python, Java or C. Judged in seconds.</span>
-                </span>
-              </span>
-              <span className="shrink-0 rounded-md bg-button px-4 py-2 text-sm font-semibold text-on-accent transition-colors group-hover:bg-button-hover">
-                Try it <span aria-hidden="true">→</span>
-              </span>
-            </Link>
-          </div>
+          <JudgeDemo />
         </Container>
       </section>
 
