@@ -8,6 +8,7 @@ import type { AdminContext } from "./AdminApp";
 import { ExtendSession } from "./ExtendSession";
 import { ThemeToggle } from "../ThemeToggle";
 import { PracticeLog } from "./PracticeLog";
+import { PracticeAdmin } from "./PracticeProblem";
 import { ResourceManager } from "./ResourceManager";
 import { RESOURCES } from "./resources";
 import { secondaryBtn } from "./styles";
@@ -67,8 +68,8 @@ export function Dashboard({ ctx }: { ctx: AdminContext }) {
 
         {active === "practice" ? (
           <>
-            <h1 className="mb-6 text-2xl font-bold">Practice submissions</h1>
-            <PracticeLog />
+            <h1 className="mb-6 text-2xl font-bold">Practice</h1>
+            <PracticeAdmin log={<PracticeLog />} />
           </>
         ) : (
           <>

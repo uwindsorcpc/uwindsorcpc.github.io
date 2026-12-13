@@ -10,7 +10,14 @@
  * log under their own `problem` slug.
  */
 
-export type Test = { input: string; output: string; /** run after the small tests pass */ big?: boolean };
+export type Test = {
+  input: string;
+  output: string;
+  /** run after the small tests pass */
+  big?: boolean;
+  /** what this test checks (shown in Admin → Practice) */
+  note?: string;
+};
 
 export const PROBLEM = {
   slug: "pair-sum",
@@ -41,8 +48,8 @@ function answer(a: number[], k: number) {
   return "NO";
 }
 
-function build(a: number[], k: number, big = false): Test {
-  return { input: `${a.length} ${k}\n${a.join(" ")}\n`, output: `${answer(a, k)}\n`, big };
+function build(a: number[], k: number, note: string, big = false): Test {
+  return { input: `${a.length} ${k}\n${a.join(" ")}\n`, output: `${answer(a, k)}\n`, big, note };
 }
 
 export const SAMPLES: { input: string; output: string }[] = [
@@ -61,21 +68,29 @@ export function problemTests(): Test[] {
     for (;;) {
       const a = Array.from({ length: n }, () => int(1, 2000));
       const k = int(2, 4000);
-      if (answer(a, k) === want) return build(a, k);
+      if (answer(a, k) === want) return build(a, k, `Random, ${n} numbers, answer ${want}`);
     }
   };
 
   return [
-    build([2, 7, 11, 15, 1], 9), // sample 1: YES
-    build([5, 1, 3], 10), // sample 2: NO, 5 can't be used twice
-    build([5, 5], 10), // YES: two different positions with the same value
-    build([7], 14), // NO: just one number
+    build([2, 7, 11, 15, 1], 9, "Sample 1"),
+    build([5, 1, 3], 10, "Sample 2: 5 can't pair with itself"),
+    build([5, 5], 10, "Same value at two different positions"),
+    build([7], 14, "Only one number"),
     small(1000, "YES"),
     small(60, "NO"),
-    // Big NO: every number is even and k is odd, so no pair works.
-    build(Array.from({ length: N }, () => 2 * int(1, V / 2 - 1)), 2 * int(1, V / 2 - 1) + 1, true),
-    // Big YES: the only pair is the last two numbers, so checking every pair takes the longest.
-    build([...Array.from({ length: N - 2 }, () => 4 * int(1, V / 4 - 1)), 1, 2], 3, true),
+    build(
+      Array.from({ length: N }, () => 2 * int(1, V / 2 - 1)),
+      2 * int(1, V / 2 - 1) + 1,
+      "Big, answer NO: all numbers even, k odd. Checking every pair times out",
+      true,
+    ),
+    build(
+      [...Array.from({ length: N - 2 }, () => 4 * int(1, V / 4 - 1)), 1, 2],
+      3,
+      "Big, answer YES: the only pair is the last two numbers. Checking every pair times out",
+      true,
+    ),
   ];
 }
 
@@ -85,3 +100,76 @@ export function sameOutput(got: string, want: string) {
   const b = want.trim().toUpperCase().split(/\s+/);
   return a.length === b.length && a.every((x, i) => x === b[i]);
 }
+
+/** Known-good solutions (Accepted on the judge), shown in Admin → Practice. */
+export const REFERENCE_SOLUTIONS: { label: string; code: string }[] = [
+  {
+    label: "C++ (hash set, O(n))",
+    code: `#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    long long k;
+    cin >> n >> k;
+    unordered_set<long long> seen;
+    bool found = false;
+    for (int i = 0; i < n; i++) {
+        long long x;
+        cin >> x;
+        if (seen.count(k - x)) found = true;
+        seen.insert(x);
+    }
+    cout << (found ? "YES" : "NO") << "\\n";
+}
+`,
+  },
+  {
+    label: "Python (hash set, O(n))",
+    code: `import sys
+
+data = sys.stdin.buffer.read().split()
+n, k = int(data[0]), int(data[1])
+seen = set()
+found = False
+for t in data[2:2 + n]:
+    x = int(t)
+    if k - x in seen:
+        found = True
+        break
+    seen.add(x)
+print("YES" if found else "NO")
+`,
+  },
+  {
+    label: "C (sort + two pointers, O(n log n))",
+    code: `#include <stdio.h>
+#include <stdlib.h>
+
+long long a[200000];
+
+int cmp(const void *x, const void *y) {
+    long long p = *(const long long *)x, q = *(const long long *)y;
+    return (p > q) - (p < q);
+}
+
+int main(void) {
+    int n;
+    long long k;
+    scanf("%d %lld", &n, &k);
+    for (int i = 0; i < n; i++) scanf("%lld", &a[i]);
+    qsort(a, n, sizeof a[0], cmp);
+    int i = 0, j = n - 1;
+    while (i < j) {
+        long long s = a[i] + a[j];
+        if (s == k) { puts("YES"); return 0; }
+        if (s < k) i++; else j--;
+    }
+    puts("NO");
+    return 0;
+}
+`,
+  },
+];
