@@ -266,6 +266,19 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
               className={input}
             />
           </div>
+          <div>
+            <label htmlFor="year_of_study" className={label}>
+              Year <Opt />
+            </label>
+            <select id="year_of_study" value={year} onChange={(e) => onYear(e.target.value)} className={select}>
+              <option value="">Prefer not to say</option>
+              {YEARS.map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         <fieldset>
@@ -295,29 +308,14 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
           </div>
         </fieldset>
 
-        <div className="grid gap-5 sm:grid-cols-2">
-          {major === "non_cs" && (
-            <div>
-              <label htmlFor="program" className={label}>
-                Your program <Opt />
-              </label>
-              <input id="program" name="program" maxLength={100} placeholder="e.g. Mechanical Engineering" className={input} />
-            </div>
-          )}
-          <div>
-            <label htmlFor="year_of_study" className={label}>
-              Year
+        {major === "non_cs" && (
+          <div className="sm:max-w-[calc(50%-0.625rem)]">
+            <label htmlFor="program" className={label}>
+              Your program <Opt />
             </label>
-            <select id="year_of_study" value={year} onChange={(e) => onYear(e.target.value)} className={select}>
-              <option value="">Prefer not to say</option>
-              {YEARS.map(([v, l]) => (
-                <option key={v} value={v}>
-                  {l}
-                </option>
-              ))}
-            </select>
+            <input id="program" name="program" maxLength={100} placeholder="e.g. Mechanical Engineering" className={input} />
           </div>
-        </div>
+        )}
       </Group>
 
       <Group title="Your background">
