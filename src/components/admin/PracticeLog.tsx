@@ -214,38 +214,25 @@ export function PracticeLog() {
         </div>
       )}
 
-      <LimitUsage load={load} capped={rows.length >= 2000} />
+      <LimitUsage load={load} />
     </div>
   );
 }
 
-/** One small line: busiest use so far vs each spam limit, and whether to raise any. */
-function LimitUsage({ load, capped }: { load: { overall: Use; person: Use; day: Use }; capped: boolean }) {
-  const items = [
-    { label: "a minute", peak: load.overall.peak, limit: LIMITS.perMinute },
-    { label: "a person a minute", peak: load.person.peak, limit: LIMITS.perPersonMinute },
-    { label: "a day", peak: load.day.peak, limit: LIMITS.perDay },
-  ];
-  const worst = Math.max(...items.map((x) => x.peak / x.limit));
-  const verdict =
-    worst >= 0.9
-      ? { text: "Raise the limit", tone: "text-hard" }
-      : worst >= 0.6
-        ? { text: "Getting close", tone: "text-medium" }
-        : { text: "Limits are fine", tone: "text-easy" };
+/** Busiest use so far / limit, for the tightest of the three spam limits: 0 = idle, near 1 = raise a limit. */
+function LimitUsage({ load }: { load: { overall: Use; person: Use; day: Use } }) {
+  const f = Math.min(
+    1,
+    Math.max(
+      load.overall.peak / LIMITS.perMinute,
+      load.person.peak / LIMITS.perPersonMinute,
+      load.day.peak / LIMITS.perDay,
+    ),
+  );
+  const tone = f >= 0.9 ? "text-hard" : f >= 0.6 ? "text-medium" : "text-easy";
   return (
-    <p className="border-t border-border pt-3 text-xs text-muted">
-      <span className={`font-semibold ${verdict.tone}`}>{verdict.text}</span> · busiest so far:{" "}
-      {items.map((x, i) => (
-        <span key={x.label}>
-          {i > 0 && " · "}
-          <span className="font-mono text-fg">
-            {x.peak.toLocaleString()}/{x.limit.toLocaleString()}
-          </span>{" "}
-          {x.label}
-        </span>
-      ))}
-      {capped ? " (latest 2,000 submissions)" : ""}
-    </p>
+    <div className="w-fit rounded-md border border-border bg-surface px-3 py-2 text-xs text-muted">
+      Load factor <span className={`ml-1 font-mono text-sm font-bold ${tone}`}>{f.toFixed(2)}</span>
+    </div>
   );
 }
