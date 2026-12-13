@@ -53,7 +53,7 @@ type Greeting = { member: boolean; first_name: string | null } | null;
 type State =
   | { kind: "idle" }
   | { kind: "running"; step: number }
-  | { kind: "done"; result: Result; greeting: Greeting; logError?: string }
+  | { kind: "done"; result: Result; greeting: Greeting; message: string | null; logError?: string }
   | { kind: "error"; message: string };
 
 function readLocal(key: string) {
@@ -136,6 +136,11 @@ export default function PracticeApp() {
       kind: "done",
       result,
       greeting: error ? null : (data as Greeting),
+      // Picked once here, so typing in the editor afterwards doesn't change it.
+      message:
+        !error && (data as Greeting)?.member && (data as Greeting)?.first_name
+          ? pick(result.verdict === "accepted" ? CHEER : NUDGE)((data as Greeting)!.first_name!)
+          : null,
       logError: error ? (error.code === "22023" || error.code === "53400" ? error.message : "Your result couldn't be saved.") : undefined,
     });
   }
@@ -226,7 +231,7 @@ function Outcome({ state }: { state: State }) {
       </p>
     );
 
-  const { result: r, greeting: g } = state;
+  const { result: r } = state;
   const v = VERDICTS[r.verdict];
   const ok = r.verdict === "accepted";
   const h = hint(r);
@@ -265,9 +270,9 @@ function Outcome({ state }: { state: State }) {
         <pre className="max-h-48 overflow-auto rounded-md bg-bg p-3 font-mono text-xs whitespace-pre-wrap text-muted">{r.detail}</pre>
       )}
 
-      {g?.member && g.first_name ? (
+      {state.message ? (
         <p className="text-fg">
-          {pick(ok ? CHEER : NUDGE)(g.first_name)}
+          {state.message}
           {h && <span className="mt-1 block text-sm text-muted">{h}</span>}
         </p>
       ) : ok ? (
