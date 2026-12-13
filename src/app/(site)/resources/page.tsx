@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { CodeTabs } from "@/components/CodeTabs";
+import { ProblemBrowser } from "@/components/resources/ProblemBrowser";
 import { ExternalIcon } from "@/components/icons";
 import { Container, ExternalLink, PageHeader, SectionHeading } from "@/components/ui";
 import { readTemplate, resources } from "@/lib/content";
@@ -10,7 +11,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata = pageMetadata({
   title: "Resources",
   description:
-    "A beginner roadmap for competitive programming and coding interviews, the best practice sites (Kattis, Codeforces, LeetCode, CSES), free books, and C++, Java and Python starter templates.",
+    "Searchable practice problems from Kattis, Codeforces and LeetCode, the best practice sites and free books, C++, Java and Python starter templates, and a beginner roadmap.",
   path: "/resources",
 });
 
@@ -37,46 +38,30 @@ export default async function ResourcesPage() {
     <>
       <PageHeader
         title="Resources"
-        intro="Everything you need to go from your first problem to interview-ready, or all the way to the ICPC regional. Everything here is free."
+        intro="Practice problems for interviews and contests, the best sites and books, and starter code. New to it? The beginner roadmap is at the bottom. Everything here is free."
       />
 
       <Container className="py-16">
-        <section aria-labelledby="roadmap" className="mb-20">
-          <SectionHeading id="roadmap" sub="Not sure where to start? Follow these steps in order.">
-            Beginner roadmap
-          </SectionHeading>
-          <ol className="grid border-t border-border">
-            {resources.roadmap.map((step, i) => (
-              <li key={step.title} className="grid gap-4 border-b border-border py-8 sm:grid-cols-[6rem_1fr] sm:gap-8">
-                <div aria-hidden="true">
-                  <span className="headline block text-6xl text-accent">{i + 1}</span>
-                  {step.duration && <span className="mt-2 block text-sm text-muted">{step.duration}</span>}
-                </div>
-                <div className="max-w-2xl">
-                  <h3 className="condensed text-2xl font-bold">
-                    <span className="sr-only">Step {i + 1}: </span>
-                    {step.title}
-                  </h3>
-                  {step.duration && <p className="sr-only">{step.duration}</p>}
-                  <p className="mt-2 leading-relaxed text-muted">{step.text}</p>
-                  {step.links && step.links.length > 0 && (
-                    <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
-                      {step.links.map((l) => (
-                        <li key={l.url + l.label}>
-                          <SmartLink href={l.url}>{l.label}</SmartLink>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section aria-labelledby="platforms" className="mb-20">
-          <SectionHeading id="platforms" sub="Where to practice, with problems we've picked for each. Make a Kattis and a Codeforces account first.">
+        <section aria-labelledby="problems" className="mb-20">
+          <SectionHeading
+            id="problems"
+            sub={
+              <>
+                Problems we&apos;ve picked, sorted by difficulty. Search by name, tag or rating. New to this?{" "}
+                <a href="#roadmap" className="text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent">
+                  Start with the beginner roadmap
+                </a>
+                .
+              </>
+            }
+          >
             Practice problems
+          </SectionHeading>
+          <ProblemBrowser initial={problems} />
+        </section>
+        <section aria-labelledby="platforms" className="mb-20">
+          <SectionHeading id="platforms" sub="The sites we use, plus CSES for working through topics in order. Make a Kattis and a Codeforces account first.">
+            Where to practice
           </SectionHeading>
           <ul className="divide-y divide-border border-y border-border">
             {resources.platforms.map((p) => {
@@ -108,7 +93,6 @@ export default async function ResourcesPage() {
             })}
           </ul>
         </section>
-
         <section aria-labelledby="books" className="mb-20">
           <SectionHeading id="books">Books and guides</SectionHeading>
           <ul className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
@@ -123,8 +107,7 @@ export default async function ResourcesPage() {
             ))}
           </ul>
         </section>
-
-        <section aria-labelledby="templates">
+        <section aria-labelledby="templates" className="mb-20">
           <SectionHeading
             id="templates"
             sub="Standard boilerplate with fast input/output. Copy one and write your code where it says solution."
@@ -133,6 +116,41 @@ export default async function ResourcesPage() {
           </SectionHeading>
           <CodeTabs tabs={templates} />
         </section>
+        <section aria-labelledby="roadmap" className="scroll-mt-24">
+          <SectionHeading id="roadmap" sub="New to competitive programming? Follow these steps in order.">
+            Beginner roadmap
+          </SectionHeading>
+          <ol className="grid border-t border-border">
+            {resources.roadmap.map((step, i) => (
+              <li key={step.title} className="grid gap-4 border-b border-border py-8 sm:grid-cols-[6rem_1fr] sm:gap-8">
+                <div aria-hidden="true">
+                  <span className="headline block text-6xl text-accent">{i + 1}</span>
+                  {step.duration && <span className="mt-2 block text-sm text-muted">{step.duration}</span>}
+                </div>
+                <div className="max-w-2xl">
+                  <h3 className="condensed text-2xl font-bold">
+                    <span className="sr-only">Step {i + 1}: </span>
+                    {step.title}
+                  </h3>
+                  {step.duration && <p className="sr-only">{step.duration}</p>}
+                  <p className="mt-2 leading-relaxed text-muted">{step.text}</p>
+                  {step.links && step.links.length > 0 && (
+                    <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
+                      {step.links.map((l) => (
+                        <li key={l.url + l.label}>
+                          <SmartLink href={l.url}>{l.label}</SmartLink>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+
+
       </Container>
     </>
   );
