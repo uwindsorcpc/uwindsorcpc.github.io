@@ -267,7 +267,7 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
               className={input}
             />
             <p id="student_id-help" className="mt-1 text-xs text-muted">
-              The number on your UWinCARD. The UWSA needs it to ratify the club.
+              The number on your UWinCARD. We use it to confirm you&apos;re a UWindsor student.
             </p>
           </div>
         </div>
@@ -539,12 +539,13 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
       <label className="flex items-start gap-3 text-sm text-muted">
         <input type="checkbox" name="consent" required className="mt-1 size-4 shrink-0 accent-[var(--accent)]" />
         <span className="min-w-0 break-words">
-          I agree that UWindsor CPC may store these details to contact me about club activities.{" "}
-          <span className="text-fg">Your data is kept private:</span> it&apos;s stored securely, only the club&apos;s
-          executives can see it, and it&apos;s never sold. Your name, email and student number are shared only with the
-          UWSA, which needs a member list to ratify the club. You can ask any executive
-          {isPlaceholder(clubEmail) ? "" : `, or email ${clubEmail},`} to delete it at any time, and we will. Registrations
-          inactive for more than a year are removed.
+          I agree that UWindsor CPC may store these details to contact me about club activities. Only the club&apos;s
+          executives can see them, they&apos;re never sold, and they&apos;re shared only if the UWSA (the student union)
+          needs to verify our membership. Registrations inactive for more than a year are removed.{" "}
+          <span className="text-fg">
+            All your data is handled securely. If you ever want it deleted, contact any executive
+            {isPlaceholder(clubEmail) ? "" : ` or email ${clubEmail}`} and they&apos;ll remove it.
+          </span>
         </span>
       </label>
 
