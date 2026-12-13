@@ -3,7 +3,7 @@
  * the visitor's browser: no API key, no server of ours. Tests run one at a time
  * and stop at the first failure, to keep the load on the free server small.
  */
-import { sameOutput, type Test } from "./rangeSums";
+import { sameOutput, type Test } from "./problem";
 
 export type Lang = "c" | "cpp" | "java" | "python";
 export type Verdict = "accepted" | "wrong_answer" | "time_limit" | "runtime_error" | "compile_error";
@@ -87,7 +87,8 @@ export async function judge(
   langId: Lang,
   code: string,
   tests: Test[],
-  onProgress: (testNumber: number) => void,
+  /** 1 while the small tests run, 2 while the big ones run. */
+  onProgress: (stage: number) => void,
 ): Promise<Result> {
   const lang = LANGUAGES.find((l) => l.id === langId)!;
   let timeMs: number | null = null;
@@ -101,11 +102,11 @@ export async function judge(
     detail: detail?.slice(0, 4000),
   });
 
-  // The small tests run together (quick), then the big one only if they all pass.
-  const small = tests.length - 1;
-  const batches = [Array.from({ length: small }, (_, i) => i), [small]];
-  for (const batch of batches) {
-    onProgress(batch[batch.length - 1] + 1);
+  // The small tests run together (quick), then the big ones only if they all pass.
+  const idx = tests.map((_, i) => i);
+  const batches = [idx.filter((i) => !tests[i].big), idx.filter((i) => tests[i].big)].filter((b) => b.length > 0);
+  for (const [b, batch] of batches.entries()) {
+    onProgress(b + 1);
     const results = await Promise.all(batch.map((i) => runOne(lang, code, tests[i].input)));
     for (const [k, r] of results.entries()) {
       const i = batch[k];

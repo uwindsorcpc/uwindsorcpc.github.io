@@ -9,33 +9,29 @@ int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    int n, q;
-    cin >> n >> q;
-    vector<int> a(n);
-    for (int &x : a) cin >> x;
+    int n;
+    long long k;
+    cin >> n >> k;
+    vector<long long> a(n);
+    for (auto &x : a) cin >> x;
 
-    while (q--) {
-        int l, r;
-        cin >> l >> r;
-        // Print the sum of a[l..r] (1-indexed).
-    }
+    // Print YES if two different positions add up to k, otherwise NO.
+
     return 0;
 }
 `,
   c: `#include <stdio.h>
 
-int a[100000];
+long long a[200000];
 
 int main(void) {
-    int n, q;
-    scanf("%d %d", &n, &q);
-    for (int i = 0; i < n; i++) scanf("%d", &a[i]);
+    int n;
+    long long k;
+    scanf("%d %lld", &n, &k);
+    for (int i = 0; i < n; i++) scanf("%lld", &a[i]);
 
-    while (q--) {
-        int l, r;
-        scanf("%d %d", &l, &r);
-        // Print the sum of a[l..r] (1-indexed).
-    }
+    // Print YES if two different positions add up to k, otherwise NO.
+
     return 0;
 }
 `,
@@ -48,20 +44,13 @@ public class Main {
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
         StringTokenizer st = new StringTokenizer(in.readLine());
         int n = Integer.parseInt(st.nextToken());
-        int q = Integer.parseInt(st.nextToken());
+        long k = Long.parseLong(st.nextToken());
 
-        int[] a = new int[n];
+        long[] a = new long[n];
         st = new StringTokenizer(in.readLine());
-        for (int i = 0; i < n; i++) a[i] = Integer.parseInt(st.nextToken());
+        for (int i = 0; i < n; i++) a[i] = Long.parseLong(st.nextToken());
 
-        StringBuilder out = new StringBuilder();
-        for (int k = 0; k < q; k++) {
-            st = new StringTokenizer(in.readLine());
-            int l = Integer.parseInt(st.nextToken());
-            int r = Integer.parseInt(st.nextToken());
-            // Append the sum of a[l..r] (1-indexed) to out, then a newline.
-        }
-        System.out.print(out);
+        // Print YES if two different positions add up to k, otherwise NO.
     }
 }
 `,
@@ -69,17 +58,10 @@ public class Main {
 
 def main():
     data = sys.stdin.buffer.read().split()
-    n, q = int(data[0]), int(data[1])
+    n, k = int(data[0]), int(data[1])
     a = list(map(int, data[2:2 + n]))
 
-    out = []
-    pos = 2 + n
-    for _ in range(q):
-        l, r = int(data[pos]), int(data[pos + 1])
-        pos += 2
-        # Add the sum of a[l..r] (1-indexed) to out.
-
-    print("\\n".join(map(str, out)))
+    # Print YES if two different positions add up to k, otherwise NO.
 
 main()
 `,

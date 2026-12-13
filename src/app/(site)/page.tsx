@@ -74,7 +74,7 @@ export default async function HomePage() {
               href="/practice"
               className="inline-flex w-fit items-center gap-2 self-end font-mono text-sm font-semibold text-accent underline-offset-4 hover:underline"
             >
-              Try this problem yourself →
+              Try a problem yourself →
             </Link>
           </div>
         </Container>

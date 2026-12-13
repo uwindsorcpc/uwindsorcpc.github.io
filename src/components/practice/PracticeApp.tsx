@@ -4,14 +4,14 @@ import Link from "next/link";
 import { useId, useMemo, useState, type FormEvent } from "react";
 
 import { JudgeBusy, LANGUAGES, judge, type Lang, type Result } from "@/lib/practice/judge";
-import { RANGE_SUMS, rangeSumsTests } from "@/lib/practice/rangeSums";
+import { PROBLEM, problemTests } from "@/lib/practice/problem";
 import { STARTERS } from "@/lib/practice/starters";
 import CodeEditor from "./CodeEditor";
 import { publicDb } from "@/lib/supabase/clients";
 
 
 const MAX_CODE = 20_000;
-const DRAFT_KEY = (l: Lang) => `cpc-practice-${RANGE_SUMS.slug}-${l}`;
+const DRAFT_KEY = (l: Lang) => `cpc-practice-${PROBLEM.slug}-${l}`;
 const ID_KEY = "cpc-practice-uwin-id";
 
 const VERDICTS: Record<Result["verdict"], { label: string; tone: string }> = {
@@ -40,10 +40,12 @@ const NUDGE = [
 
 /** A nudge in the right direction, without giving the answer away. */
 function hint(r: Result): string | null {
-  if (r.verdict === "time_limit") return "Hint: can you answer each question without adding up the whole range again?";
-  if (r.verdict === "wrong_answer" && r.passed === 3) return "Hint: how big can a sum get? Will it fit in the type you're using?";
+  if (r.verdict === "time_limit")
+    return "Hint: checking every pair is too slow for 200,000 numbers. For each number, can you tell instantly whether the number it needs has already appeared?";
+  if (r.verdict === "wrong_answer")
+    return "Hint: check the samples, and the cases where the same value appears twice or there's only one number.";
   if (r.verdict === "compile_error") return "Your code didn't compile. Check the message below.";
-  if (r.verdict === "runtime_error") return "Your program crashed. Check array sizes and indexes (the input is 1-indexed).";
+  if (r.verdict === "runtime_error") return "Your program crashed. Check your array sizes and indexes.";
   return null;
 }
 
@@ -72,7 +74,7 @@ function writeLocal(key: string, value: string) {
 /** The editor, UWin ID box and results. Browser-only (see PracticeLoader). */
 export default function PracticeApp() {
   const ids = useId();
-  const tests = useMemo(() => rangeSumsTests(), []);
+  const tests = useMemo(() => problemTests(), []);
   const [lang, setLang] = useState<Lang>(() => (readLocal(`${ID_KEY}-lang`) as Lang | null) ?? "cpp");
   const [code, setCode] = useState(() => readLocal(DRAFT_KEY(lang)) ?? STARTERS[lang]);
   const [uwinId, setUwinId] = useState(() => readLocal(ID_KEY) ?? "");
@@ -119,7 +121,7 @@ export default function PracticeApp() {
     }
 
     const { data, error } = await publicDb.rpc("submit_practice", {
-      p_problem: RANGE_SUMS.slug,
+      p_problem: PROBLEM.slug,
       p_uwin_id: id,
       p_language: lang,
       p_code: code,
@@ -138,8 +140,8 @@ export default function PracticeApp() {
   }
 
   return (
-    <form onSubmit={submit} className="flex min-w-0 flex-col gap-4">
-      <div className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface">
+    <form onSubmit={submit} className="flex min-w-0 flex-col gap-4 lg:h-full lg:overflow-y-auto">
+      <div className="flex shrink-0 flex-col overflow-hidden rounded-lg border border-border bg-surface lg:min-h-[20rem] lg:flex-1">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-3 py-2">
           <label htmlFor={`${ids}-lang`} className="sr-only">
             Language
@@ -161,7 +163,7 @@ export default function PracticeApp() {
             Reset code
           </button>
         </div>
-        <div className="h-[26rem] lg:h-[32rem]">
+        <div className="h-[26rem] lg:h-auto lg:min-h-0 lg:flex-1">
           <CodeEditor language={LANGUAGES.find((l) => l.id === lang)!.monaco} value={code} onChange={editCode} />
         </div>
       </div>
@@ -202,17 +204,17 @@ export default function PracticeApp() {
         </button>
       </div>
 
-      <Outcome state={state} total={tests.length} />
+      <Outcome state={state} />
     </form>
   );
 }
 
-function Outcome({ state, total }: { state: State; total: number }) {
+function Outcome({ state }: { state: State }) {
   if (state.kind === "idle") return null;
   if (state.kind === "running")
     return (
       <p role="status" className="rounded-lg border border-border bg-surface p-4 font-mono text-sm text-muted">
-        {state.step < total ? `Running tests 1–${total - 1}…` : `Running test ${total}, the big one…`}
+        {state.step === 1 ? "Running the small tests…" : "Running the big tests (200,000 numbers)…"}
       </p>
     );
   if (state.kind === "error")
