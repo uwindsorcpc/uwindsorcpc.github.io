@@ -70,11 +70,24 @@ export default async function HomePage() {
           </div>
           <div className="flex min-w-0 flex-col gap-4">
             <JudgeDemo />
+            {/* The demo's call to action: a card the eye lands on right after the judge animation. */}
             <Link
               href="/practice"
-              className="inline-flex w-fit items-center gap-2 self-end font-mono text-sm font-semibold text-accent underline-offset-4 hover:underline"
+              className="group flex items-center justify-between gap-4 rounded-xl border-2 border-accent bg-accent-soft px-4 py-3.5 transition hover:-translate-y-0.5 hover:shadow-lg sm:px-5 sm:py-4"
             >
-              Try a problem yourself →
+              <span className="flex min-w-0 items-center gap-3">
+                <span aria-hidden="true" className="relative flex size-2.5 shrink-0">
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-easy opacity-60 motion-reduce:hidden" />
+                  <span className="relative inline-flex size-2.5 rounded-full bg-easy" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-semibold text-fg">Your turn: try a problem yourself</span>
+                  <span className="block text-sm text-muted">Write it in C++, Python, Java or C. Judged in seconds.</span>
+                </span>
+              </span>
+              <span className="shrink-0 rounded-md bg-button px-4 py-2 text-sm font-semibold text-on-accent transition-colors group-hover:bg-button-hover">
+                Try it <span aria-hidden="true">→</span>
+              </span>
             </Link>
           </div>
         </Container>
