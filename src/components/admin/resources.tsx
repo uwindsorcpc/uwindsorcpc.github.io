@@ -12,6 +12,12 @@ export type Row = Record<string, unknown> & { id: string };
 export type ResourceDef = {
   key: string;
   title: string;
+  /** Sidebar group. */
+  group: "club" | "site";
+  /** One line under the page title: what this section controls. */
+  description: string;
+  /** Optional dropdown filter, built from the values in the loaded rows. */
+  filter?: { label: string; value: (row: Row) => string };
   singular: string;
   table: string;
   select: string;
@@ -123,6 +129,9 @@ const eventFields: FieldDef[] = [
 export const RESOURCES: ResourceDef[] = [
   {
     key: "events",
+    group: "club",
+    description: "Events listed on /events. “Run event ↗” on a row starts check-in and opens the projector screen.",
+    filter: { label: "When", value: (r) => (Date.parse(s(r.ends_at)) >= Date.now() ? "Upcoming" : "Past") },
     title: "Events",
     singular: "event",
     table: "events",
@@ -168,6 +177,9 @@ export const RESOURCES: ResourceDef[] = [
   },
   {
     key: "members",
+    group: "club",
+    description: "Everyone who joined through /join. Only executives can see this page.",
+    filter: { label: "Status", value: (r) => s(r.status) || "new" },
     title: "Members",
     singular: "member",
     table: "members",
@@ -232,6 +244,9 @@ export const RESOURCES: ResourceDef[] = [
   },
   {
     key: "attendance",
+    group: "club",
+    description: "Who checked in at each event. Hidden names don’t show on the projector.",
+    filter: { label: "Event", value: (r) => s((r.events as { title?: string } | null)?.title) || "(deleted event)" },
     title: "Attendance",
     singular: "check-in",
     table: "attendance",
@@ -260,6 +275,9 @@ export const RESOURCES: ResourceDef[] = [
   },
   {
     key: "rsvps",
+    group: "club",
+    description: "Who said they’re coming to an upcoming event.",
+    filter: { label: "Event", value: (r) => s((r.events as { title?: string } | null)?.title) || "(deleted event)" },
     title: "RSVPs",
     singular: "RSVP",
     table: "rsvps",
@@ -283,6 +301,8 @@ export const RESOURCES: ResourceDef[] = [
   },
   {
     key: "team",
+    group: "site",
+    description: "The executive team shown on /team.",
     title: "Team",
     singular: "team member",
     table: "team_members",
@@ -307,6 +327,8 @@ export const RESOURCES: ResourceDef[] = [
   },
   {
     key: "contests",
+    group: "site",
+    description: "Past contests shown on /contests.",
     title: "Past contests",
     singular: "contest",
     table: "past_contests",
@@ -330,6 +352,9 @@ export const RESOURCES: ResourceDef[] = [
   },
   {
     key: "problems",
+    group: "site",
+    description: "Practice problems shown on /resources.",
+    filter: { label: "Difficulty", value: (r) => s(r.difficulty) },
     title: "Problems",
     singular: "problem",
     table: "problems",
@@ -366,6 +391,8 @@ export const RESOURCES: ResourceDef[] = [
   },
   {
     key: "faq",
+    group: "site",
+    description: "Questions and answers shown on /join.",
     title: "FAQ",
     singular: "question",
     table: "faqs",
