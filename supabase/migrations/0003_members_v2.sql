@@ -141,7 +141,11 @@ update public.members m
       from public.attendance a
       join public.events e on e.id = a.event_id
      where lower(a.email) = lower(mm.email)) s on true
- where m.id = mm.id;
+ where m.id = mm.id
+   -- Only touch rows whose counts are actually out of date, so re-running this
+   -- file leaves existing members exactly as they are.
+   and (m.events_attended, m.contests_attended, m.last_attended_at)
+       is distinct from (coalesce(s.events, 0), coalesce(s.contests, 0), s.last_at);
 
 -- -----------------------------------------------------------------------------
 -- 4. Scan (admins only): recount attendance and set everyone's status.
@@ -259,6 +263,9 @@ declare
   major  text := nullif(p_major, '');
   course text := nullif(p_course_progress, '');
   cs_exp text := nullif(btrim(p_cs_experience), '');
+  -- Optional since the shorter form: the non-CS experience box and contest interest.
+  -- Codeforces/Kattis/LeetCode usernames are no longer asked either; the
+  -- parameters stay so earlier answers and this function's signature are kept.
   goals  text[] := coalesce((select array_agg(distinct g) from unnest(p_goals) g where g <> ''), '{}');
   sid    text := regexp_replace(coalesce(p_student_id, ''), '\s', '', 'g');
   platform text := nullif(p_practice_platform, '');
@@ -284,9 +291,6 @@ begin
   if major = 'cs' and p_year_of_study = '1' and course like '2540%' then
     raise exception 'COMP-2540 is a 2nd-year course. Please check your year or course.' using errcode = '22023';
   end if;
-  if major = 'non_cs' and cs_exp is null then
-    raise exception 'Please describe any CS courses or programming experience.' using errcode = '22023';
-  end if;
   if cardinality(goals) = 0 then
     raise exception 'Please pick at least one goal.' using errcode = '22023';
   end if;
@@ -295,9 +299,6 @@ begin
   end if;
   if char_length(platform_other) > 60 then
     raise exception 'Please keep the site or app name under 60 characters.' using errcode = '22023';
-  end if;
-  if nullif(p_contest_interest, '') is null then
-    raise exception 'Please say whether you are interested in programming contests.' using errcode = '22023';
   end if;
 
   -- Simple flood guard against scripted spam.
@@ -325,7 +326,7 @@ begin
     platform,
     case when platform = 'other' then platform_other end,
     goals,
-    p_contest_interest,
+    nullif(p_contest_interest, ''),  -- no longer asked; the 'contests' goal covers it
     nullif(btrim(p_codeforces_handle), ''),
     nullif(btrim(p_kattis_handle), ''),
     nullif(btrim(p_leetcode_handle), ''),

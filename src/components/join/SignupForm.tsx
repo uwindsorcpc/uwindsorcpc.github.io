@@ -161,8 +161,7 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
       p_practice_platform: platform,
       p_practice_other: platform === "other" ? get("practice_other") : "",
       p_goals: goals,
-      // Asked through the "Programming contests" goal now. The database still wants a value.
-      p_contest_interest: goals.includes("contests") ? "yes" : "maybe",
+      p_contest_interest: "", // covered by the "Programming contests" goal
       p_codeforces_handle: "",
       p_kattis_handle: "",
       p_leetcode_handle: "",
@@ -344,12 +343,11 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
         {major === "non_cs" && (
           <div>
             <label htmlFor="cs_experience" className={label}>
-              Any CS courses or programming experience? <Req />
+              Any CS courses or programming experience? <Opt />
             </label>
             <textarea
               id="cs_experience"
               name="cs_experience"
-              required
               rows={3}
               maxLength={1000}
               placeholder="e.g. Python in a first-year engineering course, a few personal projects…"
