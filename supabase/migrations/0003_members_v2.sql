@@ -26,6 +26,11 @@ alter table public.members add column if not exists cs_experience text
 alter table public.members add column if not exists main_language text
   check (main_language in ('cpp', 'python', 'java', 'other'));
 -- Where they practise most. 'other' comes with a short name in practice_platform_other.
+-- UWindsor student number, needed for the member list in the UWSA ratification
+-- package. Admin-only like every other member field. Blank for members who
+-- signed up before it was asked.
+alter table public.members add column if not exists student_id text
+  check (student_id ~ '^[0-9]{7,10}$');
 alter table public.members add column if not exists practice_platform text
   check (practice_platform in ('codeforces', 'leetcode', 'kattis', 'neetcode', 'hackerrank', 'atcoder', 'other', 'not_yet'));
 alter table public.members add column if not exists practice_platform_other text
@@ -221,10 +226,12 @@ grant execute on function public.scan_member_status() to authenticated;
 -- -----------------------------------------------------------------------------
 drop function if exists public.submit_signup(text, text, text, text, text, text, boolean);
 drop function if exists public.submit_signup(text, text, text, text, text, text, text, text, text, text[], text, text, text, text, text, text, text, boolean);
+drop function if exists public.submit_signup(text, text, text, text, text, text, text, text, text, text, text[], text, text, text, text, text, text, text, boolean);
 
 create or replace function public.submit_signup(
   p_full_name         text,
   p_email             text,
+  p_student_id        text,
   p_major             text,
   p_program           text,
   p_year_of_study     text,
@@ -253,6 +260,7 @@ declare
   course text := nullif(p_course_progress, '');
   cs_exp text := nullif(btrim(p_cs_experience), '');
   goals  text[] := coalesce((select array_agg(distinct g) from unnest(p_goals) g where g <> ''), '{}');
+  sid    text := regexp_replace(coalesce(p_student_id, ''), '\s', '', 'g');
   platform text := nullif(p_practice_platform, '');
   platform_other text := nullif(btrim(p_practice_other), '');
 begin
@@ -262,6 +270,9 @@ begin
   -- Members must be UWindsor students (needed for ratification).
   if lower(btrim(p_email)) !~ '^[^@\s]+@uwindsor\.ca$' then
     raise exception 'Please use your UWindsor email (ending in @uwindsor.ca).' using errcode = '22023';
+  end if;
+  if sid !~ '^[0-9]{7,10}$' then
+    raise exception 'Please enter your UWindsor student number (digits only).' using errcode = '22023';
   end if;
   if major is null then
     raise exception 'Please say whether you are a CS major.' using errcode = '22023';
@@ -297,13 +308,14 @@ begin
   -- Duplicate emails are silently ignored, so the form never reveals
   -- whether someone is already a member.
   insert into public.members (
-    full_name, email, major, program, year_of_study, course_progress, cs_experience, experience,
+    full_name, email, student_id, major, program, year_of_study, course_progress, cs_experience, experience,
     practice_platform, practice_platform_other, goals, contest_interest, codeforces_handle, kattis_handle, leetcode_handle,
     discord_username, heard_from, about, consented_at
   )
   values (
     btrim(p_full_name),
     lower(btrim(p_email)),
+    sid,
     major,
     case when major = 'non_cs' then nullif(btrim(p_program), '') end,
     nullif(p_year_of_study, ''),
@@ -325,8 +337,8 @@ begin
   on conflict ((lower(email))) do nothing;
 end;
 $$;
-revoke all on function public.submit_signup(text, text, text, text, text, text, text, text, text, text, text[], text, text, text, text, text, text, text, boolean) from public;
-grant execute on function public.submit_signup(text, text, text, text, text, text, text, text, text, text, text[], text, text, text, text, text, text, text, boolean) to anon, authenticated;
+revoke all on function public.submit_signup(text, text, text, text, text, text, text, text, text, text, text, text[], text, text, text, text, text, text, text, boolean) from public;
+grant execute on function public.submit_signup(text, text, text, text, text, text, text, text, text, text, text, text[], text, text, text, text, text, text, text, boolean) to anon, authenticated;
 
 -- (The FAQ answer "Do I need programming experience?" was updated once when this
 -- file first ran. It's no longer here, so re-running never overwrites edits made

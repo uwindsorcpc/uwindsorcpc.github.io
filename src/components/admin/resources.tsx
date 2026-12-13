@@ -178,6 +178,7 @@ export const RESOURCES: ResourceDef[] = [
     fields: [
       { name: "full_name", label: "Full name", kind: "text", required: true, maxLength: 100 },
       { name: "email", label: "Email", kind: "email", required: true, maxLength: 254 },
+      { name: "student_id", label: "Student number", kind: "text", maxLength: 10 },
       { name: "status", label: "Status (Scan sets this; you can change it)", kind: "select", required: true, options: [["new", "New"], ["regular", "Regular"], ["occasional", "Occasional"], ["inactive", "Inactive"]] },
       { name: "major", label: "Major", kind: "select", options: [["cs", "CS"], ["non_cs", "Non-CS"]] },
       { name: "program", label: "Program (non-CS)", kind: "text", maxLength: 100 },

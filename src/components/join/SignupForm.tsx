@@ -158,6 +158,7 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
     const { error } = await publicDb.rpc("submit_signup", {
       p_full_name: get("full_name"),
       p_email: get("email"),
+      p_student_id: get("student_id").replace(/\s/g, ""),
       p_major: major,
       p_program: major === "non_cs" ? get("program") : "",
       p_year_of_study: year,
@@ -246,6 +247,27 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
             />
             <p id="email-help" className="mt-1 text-xs text-muted">
               Use your UWindsor email (@uwindsor.ca).
+            </p>
+          </div>
+          <div>
+            <label htmlFor="student_id" className={label}>
+              Student number <Req />
+            </label>
+            <input
+              id="student_id"
+              name="student_id"
+              required
+              inputMode="numeric"
+              autoComplete="off"
+              spellCheck={false}
+              maxLength={12}
+              pattern="\s*[0-9]{7,10}\s*"
+              title="Your UWindsor student number, digits only"
+              aria-describedby="student_id-help"
+              className={input}
+            />
+            <p id="student_id-help" className="mt-1 text-xs text-muted">
+              The number on your UWinCARD. The UWSA needs it to ratify the club.
             </p>
           </div>
         </div>
@@ -519,7 +541,8 @@ export function SignupForm({ clubEmail }: { clubEmail: string }) {
         <span className="min-w-0 break-words">
           I agree that UWindsor CPC may store these details to contact me about club activities.{" "}
           <span className="text-fg">Your data is kept private:</span> it&apos;s stored securely, only the club&apos;s
-          executives can see it, and it&apos;s never shared or sold. You can ask any executive
+          executives can see it, and it&apos;s never sold. Your name, email and student number are shared only with the
+          UWSA, which needs a member list to ratify the club. You can ask any executive
           {isPlaceholder(clubEmail) ? "" : `, or email ${clubEmail},`} to delete it at any time, and we will. Registrations
           inactive for more than a year are removed.
         </span>
