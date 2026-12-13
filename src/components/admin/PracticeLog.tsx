@@ -28,6 +28,20 @@ const VERDICT: Record<string, { label: string; tone: string }> = {
 };
 const LANG: Record<string, string> = { cpp: "C++", c: "C", java: "Java", python: "Python" };
 
+// Must match the flood guards in supabase/migrations/0005_practice.sql.
+const LIMITS = { perMinute: 30, perPersonMinute: 10, perDay: 1500 };
+
+const dayKey = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: CLUB_TIMEZONE });
+
+/** Peak and average per bucket, counting only buckets that had at least one submission. */
+function usage(keys: string[]) {
+  const m = new Map<string, number>();
+  for (const k of keys) m.set(k, (m.get(k) ?? 0) + 1);
+  const peak = Math.max(0, ...m.values());
+  const peakKey = [...m.entries()].find(([, n]) => n === peak)?.[0] ?? "";
+  return { peak, peakKey, avg: m.size ? keys.length / m.size : 0 };
+}
+
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-CA", { timeZone: CLUB_TIMEZONE, dateStyle: "medium", timeStyle: "short" });
 
@@ -85,6 +99,17 @@ export function PracticeLog() {
     return list;
   }, [rows, view, query]);
 
+  // How close real traffic gets to each flood-guard limit, to know when to raise one.
+  const load = useMemo(() => {
+    const all = rows ?? [];
+    const minute = (iso: string) => iso.slice(0, 16); // calendar minute (UTC)
+    return {
+      overall: usage(all.map((r) => minute(r.created_at))),
+      person: usage(all.map((r) => `${r.uwin_id} ${minute(r.created_at)}`)),
+      day: usage(all.map((r) => dayKey(r.created_at))),
+    };
+  }, [rows]);
+
   const counts = useMemo(() => {
     const m = new Map<string, number>();
     for (const r of rows ?? []) m.set(r.uwin_id, (m.get(r.uwin_id) ?? 0) + 1);
@@ -109,6 +134,42 @@ export function PracticeLog() {
           </div>
         ))}
       </dl>
+
+      <section aria-labelledby="limit-usage">
+        <h2 id="limit-usage" className="text-sm font-semibold">
+          Spam limits: how close real use gets
+        </h2>
+        <p className="mt-1 text-xs text-muted">
+          Busiest moment so far vs the limit. If a bar turns orange or red, the limit may be stopping real people: ask to raise it.
+          Averages count only minutes (or days) that had submissions.
+          {rows.length >= 2000 ? " Based on the latest 2,000 submissions." : ""}
+        </p>
+        <div className="mt-3 grid gap-3 md:grid-cols-3">
+          <Meter
+            label="Everyone, per minute"
+            limit={LIMITS.perMinute}
+            peak={load.overall.peak}
+            avg={load.overall.avg}
+            unit="a minute"
+          />
+          <Meter
+            label="One person, per minute"
+            limit={LIMITS.perPersonMinute}
+            peak={load.person.peak}
+            avg={load.person.avg}
+            unit="a minute"
+            note={load.person.peak ? `Busiest: ${load.person.peakKey.split(" ")[0]}` : undefined}
+          />
+          <Meter
+            label="Everyone, per day"
+            limit={LIMITS.perDay}
+            peak={load.day.peak}
+            avg={load.day.avg}
+            unit="a day"
+            note={load.day.peak ? `Busiest day: ${load.day.peakKey}` : undefined}
+          />
+        </div>
+      </section>
 
       <div className="flex flex-wrap items-end gap-3">
         <div role="group" aria-label="View" className="inline-flex rounded-lg border border-border bg-surface p-1">
@@ -186,6 +247,48 @@ export function PracticeLog() {
           </table>
         </div>
       )}
+    </div>
+  );
+}
+
+function Meter({
+  label,
+  limit,
+  peak,
+  avg,
+  unit,
+  note,
+}: {
+  label: string;
+  limit: number;
+  peak: number;
+  avg: number;
+  unit: string;
+  note?: string;
+}) {
+  const share = Math.min(1, peak / limit);
+  const tone = share >= 0.9 ? "bg-hard" : share >= 0.6 ? "bg-medium" : "bg-easy";
+  return (
+    <div className="rounded-lg border border-border bg-surface p-4">
+      <p className="text-xs text-muted">{label}</p>
+      <p className="mt-1 font-mono text-sm">
+        <span className="text-2xl font-bold">{peak.toLocaleString()}</span>
+        <span className="text-muted"> / {limit.toLocaleString()} limit</span>
+      </p>
+      <div
+        role="meter"
+        aria-label={`${label}: busiest ${peak} of ${limit}`}
+        aria-valuemin={0}
+        aria-valuemax={limit}
+        aria-valuenow={Math.min(peak, limit)}
+        className="mt-2 h-1.5 overflow-hidden rounded-full bg-border"
+      >
+        <div className={`h-full rounded-full ${tone}`} style={{ width: `${share * 100}%` }} />
+      </div>
+      <p className="mt-2 text-xs text-muted">
+        Busiest so far · average {avg >= 10 ? Math.round(avg).toLocaleString() : avg.toFixed(1)} {unit}
+        {note ? ` · ${note}` : ""}
+      </p>
     </div>
   );
 }
