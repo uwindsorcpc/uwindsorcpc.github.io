@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useId, useMemo, useState, type FormEvent } from "react";
 
 import { JudgeBusy, LANGUAGES, judge, type Lang, type Result } from "@/lib/practice/judge";
-import { PROBLEM, SOLVED_KEY, problemTests } from "@/lib/practice/problem";
+import { PROBLEM, problemTests } from "@/lib/practice/problem";
 import { STARTERS } from "@/lib/practice/starters";
 import CodeEditor from "./CodeEditor";
 import { publicDb } from "@/lib/supabase/clients";
@@ -120,12 +120,10 @@ export default function PracticeApp() {
       return;
     }
 
-    if (result.verdict === "accepted") writeLocal(SOLVED_KEY, id);
     const { data, error } = await publicDb.rpc("submit_practice", {
       p_problem: PROBLEM.slug,
       p_uwin_id: id,
       p_language: lang,
-      p_code: code,
       p_verdict: result.verdict,
       p_tests_passed: result.passed,
       p_tests_total: result.total,
@@ -199,7 +197,7 @@ export default function PracticeApp() {
           </div>
           <p id={`${ids}-id-help`} className="mt-1 text-xs text-muted">
             The first part of your UWindsor email. If you solve it, you appear on the leaderboard as your first name and last
-            initial (or Guest) with a partly hidden ID, and others who solve it can read your code.
+            initial (or Guest) with a partly hidden ID. Only your result is saved, not your code.
           </p>
         </div>
         <button

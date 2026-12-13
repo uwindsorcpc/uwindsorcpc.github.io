@@ -16,7 +16,6 @@ type Submission = {
   tests_total: number;
   time_ms: number | null;
   memory_kb: number | null;
-  code: string;
   created_at: string;
 };
 
@@ -39,7 +38,6 @@ export function PracticeLog() {
   const [error, setError] = useState("");
   const [view, setView] = useState<"newest" | "fastest">("newest");
   const [query, setQuery] = useState("");
-  const [open, setOpen] = useState<Submission | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -140,27 +138,6 @@ export function PracticeLog() {
         </button>
       </div>
 
-      {open && (
-        <section aria-label="Submission code" className="rounded-lg border border-accent/50 bg-surface">
-          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 font-mono text-xs text-muted">
-            <span>
-              <span className="text-fg">{open.uwin_id}</span> · {LANG[open.language]} ·{" "}
-              <span className={VERDICT[open.verdict]?.tone}>{VERDICT[open.verdict]?.label}</span> · {when(open.created_at)} · id{" "}
-              {open.id}
-            </span>
-            <span className="flex gap-3">
-              <button type="button" onClick={() => navigator.clipboard?.writeText(open.code)} className="hover:text-fg">
-                Copy
-              </button>
-              <button type="button" onClick={() => setOpen(null)} className="hover:text-fg">
-                Close
-              </button>
-            </span>
-          </header>
-          <pre className="max-h-[28rem] overflow-auto p-4 font-mono text-xs leading-relaxed">{open.code}</pre>
-        </section>
-      )}
-
       {shown.length === 0 ? (
         <p className="border-y border-border py-6 text-sm text-muted">
           {rows.length === 0 ? "No submissions yet." : view === "fastest" ? "No Accepted submissions match." : "No matches."}
@@ -179,14 +156,11 @@ export function PracticeLog() {
                 <th className="px-3 py-2 text-right">Memory</th>
                 <th className="px-3 py-2 text-right">Their submissions</th>
                 <th className="px-3 py-2">Submission ID</th>
-                <th className="px-3 py-2">
-                  <span className="sr-only">Code</span>
-                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {shown.map((r, i) => (
-                <tr key={r.id} className={open?.id === r.id ? "bg-accent-soft" : ""}>
+                <tr key={r.id}>
                   {view === "fastest" && <td className="px-3 py-2 font-mono font-bold">{i + 1}</td>}
                   <td className="px-3 py-2 whitespace-nowrap text-muted">{when(r.created_at)}</td>
                   <td className="px-3 py-2 font-mono">{r.uwin_id}</td>
@@ -205,11 +179,6 @@ export function PracticeLog() {
                   <td className="px-3 py-2 text-right font-mono tabular-nums">{counts.get(r.uwin_id)}</td>
                   <td className="px-3 py-2 font-mono text-xs text-muted" title={r.id}>
                     {r.id.slice(0, 8)}
-                  </td>
-                  <td className="px-3 py-2">
-                    <button type="button" onClick={() => setOpen(r)} className="text-accent underline-offset-4 hover:underline">
-                      Code
-                    </button>
                   </td>
                 </tr>
               ))}

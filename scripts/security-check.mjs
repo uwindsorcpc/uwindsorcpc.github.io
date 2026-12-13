@@ -76,20 +76,20 @@ await check("sign-up function rejects missing consent", async () => {
 });
 await check("cannot read practice submissions", async () => refused(await db.from("practice_submissions").select("*").limit(1)));
 await check("cannot insert practice submissions directly", async () =>
-  refused(await db.from("practice_submissions").insert({ problem: "x", uwin_id: "x", language: "c", verdict: "accepted", tests_passed: 1, tests_total: 1, code: "x" })),
+  refused(await db.from("practice_submissions").insert({ problem: "x", uwin_id: "x", language: "c", verdict: "accepted", tests_passed: 1, tests_total: 1 })),
 );
 await check("practice submit rejects a bad UWin ID", async () => {
   const res = await db.rpc("submit_practice", {
-    p_problem: "range-sums", p_uwin_id: "not valid!", p_language: "c", p_code: "x",
+    p_problem: "range-sums", p_uwin_id: "not valid!", p_language: "c",
     p_verdict: "accepted", p_tests_passed: 1, p_tests_total: 1, p_time_ms: 1, p_memory_kb: 1,
   });
   return res.error?.code === "22023";
 });
 await check("leaderboard never shows full UWin IDs or emails", async () => {
   const { data, error } = await db.rpc("practice_leaderboard", { p_problem: "pair-sum", p_language: null });
-  return !error && data.every((r) => r.uwin_hint.includes("***") && !JSON.stringify(r).includes("@") && !("code" in r));
+  return !error && data.every((r) => r.uwin_hint.includes("***") && !JSON.stringify(r).includes("@") && !("code" in r) && !("submission_id" in r));
 });
-await check("can't read a solution without solving it", async () =>
+await check("no function returns submitted code", async () =>
   refused(await db.rpc("practice_solution", { p_submission: NO_ID, p_uwin_id: "security-check-nobody" })),
 );
 await check("public can't run the member status Scan", async () => refused(await db.rpc("scan_member_status")));

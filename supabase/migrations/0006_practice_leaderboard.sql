@@ -1,9 +1,9 @@
 -- =============================================================================
 -- UWindsor CPC: public leaderboard for "Try it yourself".
 --
--- Run in Supabase → SQL Editor after 0005_practice.sql. Safe to re-run. It only
--- ADDS functions; no data is changed. The submissions table stays admin-only:
--- visitors get exactly what these two functions return, nothing more.
+-- Run in Supabase → SQL Editor after 0005_practice.sql. Safe to re-run. No data
+-- is changed. The submissions table stays admin-only: visitors get exactly
+-- what practice_leaderboard returns, nothing more (no code, no submission IDs).
 --
 -- Names on the board: members as "First L." (first name + last initial),
 -- everyone else as "Guest". Always with a partly hidden UWin ID (sm***1a), so
@@ -40,6 +40,9 @@ $$;
 -- Leaderboard: each person's fastest Accepted, ranked by time, then memory,
 -- then who got there first. p_language filters to one language (null = all).
 -- -----------------------------------------------------------------------------
+-- The old version also returned submission IDs (for reading code); replace it.
+drop function if exists public.practice_leaderboard(text, text);
+drop function if exists public.practice_solution(uuid, text);
 create or replace function public.practice_leaderboard(p_problem text, p_language text default null)
 returns table (
   rank          int,
@@ -50,8 +53,7 @@ returns table (
   time_ms       int,
   memory_kb     int,
   attempts      int,
-  solved_at     timestamptz,
-  submission_id uuid
+  solved_at     timestamptz
 )
 language sql
 stable
@@ -80,8 +82,7 @@ as $$
          b.time_ms,
          b.memory_kb,
          t.n,
-         b.created_at,
-         b.id
+         b.created_at
     from best b
     join tries t on t.uwin_id = b.uwin_id
     left join lateral (
@@ -92,32 +93,6 @@ as $$
    limit 100;
 $$;
 
--- -----------------------------------------------------------------------------
--- Read someone's Accepted code: only if p_uwin_id has solved that problem too.
--- -----------------------------------------------------------------------------
-create or replace function public.practice_solution(p_submission uuid, p_uwin_id text)
-returns text
-language plpgsql
-stable
-security definer
-set search_path = ''
-as $$
-declare
-  uid  text := regexp_replace(lower(btrim(coalesce(p_uwin_id, ''))), '@uwindsor\.ca$', '');
-  sub  public.practice_submissions;
-begin
-  select * into sub from public.practice_submissions where id = p_submission and verdict = 'accepted';
-  if sub.id is null then
-    raise exception 'That solution isn''t available.' using errcode = '22023';
-  end if;
-  if not exists (select 1 from public.practice_submissions
-                  where uwin_id = uid and problem = sub.problem and verdict = 'accepted') then
-    raise exception 'Solve this problem first to read other people''s solutions.' using errcode = '42501';
-  end if;
-  return sub.code;
-end;
-$$;
-
 revoke all on function private.mask_uwin_id(text), private.short_name(text) from public;
-revoke all on function public.practice_leaderboard(text, text), public.practice_solution(uuid, text) from public;
-grant execute on function public.practice_leaderboard(text, text), public.practice_solution(uuid, text) to anon, authenticated;
+revoke all on function public.practice_leaderboard(text, text) from public;
+grant execute on function public.practice_leaderboard(text, text) to anon, authenticated;
