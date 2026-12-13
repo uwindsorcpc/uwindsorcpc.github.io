@@ -74,6 +74,17 @@ await check("sign-up function rejects missing consent", async () => {
   });
   return res.error?.code === "22023";
 });
+await check("cannot read practice submissions", async () => refused(await db.from("practice_submissions").select("*").limit(1)));
+await check("cannot insert practice submissions directly", async () =>
+  refused(await db.from("practice_submissions").insert({ problem: "x", uwin_id: "x", language: "c", verdict: "accepted", tests_passed: 1, tests_total: 1, code: "x" })),
+);
+await check("practice submit rejects a bad UWin ID", async () => {
+  const res = await db.rpc("submit_practice", {
+    p_problem: "range-sums", p_uwin_id: "not valid!", p_language: "c", p_code: "x",
+    p_verdict: "accepted", p_tests_passed: 1, p_tests_total: 1, p_time_ms: 1, p_memory_kb: 1,
+  });
+  return res.error?.code === "22023";
+});
 await check("public can't run the member status Scan", async () => refused(await db.rpc("scan_member_status")));
 await check("cannot upload to team-photos", async () =>
   refused(await db.storage.from("team-photos").upload(`security-check-${Date.now()}.txt`, new Blob(["x"]), { contentType: "image/png" })),

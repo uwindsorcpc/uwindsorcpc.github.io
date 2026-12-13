@@ -7,6 +7,7 @@ import { Logo } from "../Logo";
 import type { AdminContext } from "./AdminApp";
 import { ExtendSession } from "./ExtendSession";
 import { ThemeToggle } from "../ThemeToggle";
+import { PracticeLog } from "./PracticeLog";
 import { ResourceManager } from "./ResourceManager";
 import { RESOURCES } from "./resources";
 import { secondaryBtn } from "./styles";
@@ -22,6 +23,8 @@ export function Dashboard({ ctx }: { ctx: AdminContext }) {
   const { email, signOut, signOutEverywhere } = ctx;
   const [active, setActive] = useState(RESOURCES[0].key);
   const def = RESOURCES.find((r) => r.key === active) ?? RESOURCES[0];
+  // Tabs: every table in RESOURCES, plus the read-only Practice log.
+  const tabs = [...RESOURCES.map((r) => ({ key: r.key, title: r.title })), { key: "practice", title: "Practice" }];
   const [extending, setExtending] = useState(false);
   const [extended, setExtended] = useState<AdminContext["policy"]>(null);
   const policy = extended ?? ctx.policy;
@@ -49,7 +52,7 @@ export function Dashboard({ ctx }: { ctx: AdminContext }) {
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <nav aria-label="Admin sections" className="mb-8 flex flex-wrap gap-2">
-          {RESOURCES.map((r) => (
+          {tabs.map((r) => (
             <button
               key={r.key}
               type="button"
@@ -62,9 +65,18 @@ export function Dashboard({ ctx }: { ctx: AdminContext }) {
           ))}
         </nav>
 
-        <h1 className="mb-6 text-2xl font-bold">{def.title}</h1>
-        {/* key resets the editor when switching sections */}
-        <ResourceManager key={def.key} def={def} />
+        {active === "practice" ? (
+          <>
+            <h1 className="mb-6 text-2xl font-bold">Practice submissions</h1>
+            <PracticeLog />
+          </>
+        ) : (
+          <>
+            <h1 className="mb-6 text-2xl font-bold">{def.title}</h1>
+            {/* key resets the editor when switching sections */}
+            <ResourceManager key={def.key} def={def} />
+          </>
+        )}
 
         <p className="mt-10 font-mono text-xs text-muted">
           Changes appear on the public site right away. {sessionNote(policy)}

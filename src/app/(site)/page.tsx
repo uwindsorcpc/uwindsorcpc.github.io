@@ -68,7 +68,15 @@ export default async function HomePage() {
               </ButtonLink>
             </div>
           </div>
-          <JudgeDemo />
+          <div className="flex min-w-0 flex-col gap-4">
+            <JudgeDemo />
+            <Link
+              href="/practice"
+              className="inline-flex w-fit items-center gap-2 self-end font-mono text-sm font-semibold text-accent underline-offset-4 hover:underline"
+            >
+              Try this problem yourself →
+            </Link>
+          </div>
         </Container>
       </section>
 
