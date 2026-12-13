@@ -181,7 +181,10 @@ begin
         from public.attendance a
         join public.events e on e.id = a.event_id
        where lower(a.email) = lower(mm.email)) s on true
-   where m.id = mm.id;
+   where m.id = mm.id
+     -- Only rows whose numbers actually changed.
+     and (m.events_attended, m.contests_attended, m.last_attended_at)
+         is distinct from (coalesce(s.events, 0), coalesce(s.contests, 0), s.last_at);
 
   with decided as (
     select id, full_name, email, status as old_status,
@@ -206,7 +209,9 @@ begin
     into changes
     from changed;
 
-  update public.members set status_checked_at = now();
+  -- Every member was just checked. "where true" says that on purpose: Supabase
+  -- refuses an UPDATE with no WHERE clause (pg-safeupdate) from the website.
+  update public.members set status_checked_at = now() where true;
   select count(*) into total from public.members;
 
   select coalesce(jsonb_agg(jsonb_build_object('id', id, 'name', full_name, 'email', email,
